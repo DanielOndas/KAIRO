@@ -1,19 +1,21 @@
 # KAIRO — Product specification
 
-Revision: 0.1 | Status: Planning | Updated: 2026-12-13
+Revision: 0.2 | Status: Planning | Updated: 2026-12-13
 
 ## Approved design requirements
 
 | Item | Decision |
 | --- | --- |
 | Orientation | Horizontal handheld |
-| Display | OLED; size, resolution and color capability TBD |
-| Navigation | Physical directional pad (D-pad) |
-| Enclosure | Transparent |
-| Hardware architecture | Modular |
+| Display | Monochrome OLED; size and resolution TBD |
+| Navigation | Physical D-pad, Back, OK and programmable button |
+| Enclosure | Smoked transparent |
+| Device size | Larger than earlier compact concept to accommodate more capabilities; exact dimensions TBD |
+| PCB appearance | White solder mask with gold details; finish and manufacturing process TBD |
+| Hardware architecture | Modular, with internal and external modules |
 | Maximum initial budget | 3,000 CZK |
 
-These six decisions are approved by the project owner. They supersede earlier conflicting proposals, including the IPS display. Other technical targets remain provisional.
+These requirements incorporate both rounds of owner-approved design decisions. They supersede earlier conflicting proposals, including IPS/full-color displays, fully clear enclosure and compact dimensions. Other technical targets remain provisional.
 
 ## Product scope
 
@@ -28,9 +30,10 @@ KAIRO (回路, electrical circuit) is a standalone, affordable, repairable wirel
 
 ## Design and engineering implications
 
-- Keep the OLED and D-pad accessible in a landscape enclosure. Screen size, display color, button count and dimensions remain open.
-- Prototype removable modules before designing a custom PCB; define protected connectors, voltage levels and mechanical retention before integration.
-- Evaluate transparent enclosure materials, antenna clearance, durability and electrical insulation. Avoid assuming transparent filament will print optically clear.
+- Keep the monochrome OLED and D-pad accessible in a landscape enclosure, with dedicated Back, OK and programmable controls. Screen size, resolution, control placement and exact dimensions remain open. The earlier 130 × 55 × 28 mm concept is not a fixed limit.
+- Prototype internal replaceable modules and external expansion modules before designing a custom PCB; define protected connectors, voltage levels and mechanical retention before integration.
+- Evaluate smoked transparent enclosure materials, tint, antenna clearance, durability and electrical insulation. Avoid assuming transparent filament will print optically clear.
+- Target a white solder mask with gold visual accents on the eventual custom PCB. Check available fabrication finishes and costs; prototype boards need not match the final aesthetic.
 - Evaluate ESP32-S3 and ESP32-C5 architecture; processor and module selections are not finalized.
 - The initial 3,000 CZK ceiling is a maximum, not a spending target. Track components, shipping and prototype expenses against it. Reuse equipment where practical. Do not purchase parts without approval.
 
@@ -41,7 +44,7 @@ Test only owned or explicitly authorized equipment, with potentially disruptive 
 ## Next milestones
 
 1. Finalize feature acceptance criteria and module boundaries.
-2. Select OLED size/type, D-pad layout and preliminary enclosure dimensions.
+2. Select monochrome OLED size/resolution, control layout, and preliminary enclosure dimensions from actual component sizes.
 3. Validate component compatibility, power budget, radio coexistence and estimated landed cost.
 4. Build a virtual UI prototype and individual bench prototypes.
 5. Integrate and validate the modular hardware before a custom PCB.
