@@ -1,37 +1,34 @@
-# KAIRO — Hardware and interaction planning draft
+# Hardware and assembly plan
 
-Date: 2026-12-13
-Status: Planning draft aligned with approved specification revision 0.2. Technical proposals remain unvalidated.
+2026-12-13 | Planning, unvalidated
 
-## Form factor targets
-- Horizontal enclosure, larger than the earlier 130 × 55 × 28 mm concept as needed for capability and module clearance. Exact dimensions and weight target TBD.
-- Monochrome OLED approved; approximately 2 inches is a provisional candidate. Exact size and resolution TBD.
-- Screen on left and D-pad, Back, OK and programmable (FN) button on right are the proposed layout of approved controls; separate power button remains proposed.
-- Smoked transparent acrylic front/back plates with a 3D-printed structural frame are a candidate for the first enclosure. Final material, dimensions and fastening depend on bench hardware.
+## Architecture
 
-- Final PCB aesthetic: white solder mask with gold details; actual fabrication finish and cost TBD.
+- Main MCU candidate: ESP32-S3 (N16R8 variant, 16 MB flash and 8 MB PSRAM candidate); KairoOS on ESP-IDF/FreeRTOS.
+- Wireless coprocessor candidate: ESP32-C5 for dual-band Wi-Fi and possible IoT protocols. Confirm driver maturity, host interface, availability, radio coexistence and power. S3-only initial bench development is an alternative.
+- Screen left; circular navigation pad and Back/OK/FN right; monochrome OLED size/resolution TBD (2–2.4 inch, 128x64 candidate only).
+- Intended core interfaces: SPI/I2C/UART/SDMMC as appropriate; IR timing peripheral; GPIO for buttons; USB device interface. No pinout selected.
+- Removable internal radio/tag modules and protected external expansion. Top/rear attachment depends on module; optional cables for bench work. Define keying, voltage levels, current limits, retention and detection. Do not assume hot-plug support.
+- Dedicated IR window: enhanced 940 nm TX plus wider-band RX target; consider demodulating and raw carrier sensing. Exact receiver/driver parts and actual distance TBD. 5–10 m is an untested aspiration; check optical transmission through shell and thermal/current limits.
+- IR learning and remote profiles for owned appliances, signal inspection; actual protocol coverage depends on receiver and firmware.
+- Internal antennas plus optional external antennas. Validate clearance, detuning, regulatory limits and coexistence before transmitting.
+- No accelerometer, dedicated RTC or USB host. Software clock can sync through KairoLink or optional network; full power loss may invalidate the time.
+- Single RGB LED, vibration motor with driver; no speaker. Candidate fuel gauge and temperature sensor; reset/boot controls accessible internally for USB recovery. Ambient light sensor optional, not approved.
 
-## Modular architecture
-- Internal and external modularity is approved; exact module boundaries remain provisional.
-- Base unit: display, navigation, main MCU, built-in Wi-Fi/BLE, storage, USB-C and battery.
-- Internal replaceable boards for core radio and tag-reading capabilities; external expansion for optional sensors, Ethernet and GPS.
-- Evaluate ESP32-S3 (main UI and USB OTG) and ESP32-C5 (dual-band Wi-Fi and IoT) as candidates. Validate coexistence, driver support, power and cost.
-- Module connectors need mechanical keying, electrical protection and documented interfaces. Do not assume live swapping is safe.
-- Do not design a custom PCB before validating the individual modules.
+## Power and assembly
 
-## Firmware and UX
-- KairoOS: launcher, module status, files, settings, diagnostics and recovery.
-- First prototype: screen/navigation, device status, Wi-Fi signal/channel visualization, local network diagnostics, BLE discovery in the authorized lab, and a module interface.
-- Additional capabilities added incrementally after bench testing. Keep simulated features clearly marked.
-- Offline core operation; optional KairoLink desktop companion and signed firmware updates later.
+Use protected battery pack, proper charge/power management and keyed removable battery connector. Do not solder directly to cells. True hold-to-power and emergency restart need hardware support. Proposed timings: short press sleep/wake, 2 s power on, 3 s shutdown menu, 10 s restart; validate behavior. Radios enabled only as needed; use low-power states and appropriate module power management. Battery capacity/runtime undecided until measured. Basic water protection is a goal, not a waterproof claim.
 
-## Power and cost
-- Target a protected rechargeable battery and appropriate USB-C charging/power management; capacity and runtime depend on measurements.
-- Retain 3,000 CZK initial budget cap including shipping and reserve. No purchases approved.
-- Reuse owned test hardware. Test only owned or explicitly authorized equipment in a controlled environment and comply with radio rules.
+Begin USB-powered with preassembled development boards and breadboard connections. Progress to hybrid soldered prototype with reliable removable connectors, then portable enclosure. Use supervised through-hole soldering where necessary and qualified assembly for fine-pitch components. No loose breadboard wiring for portable battery power. Custom PCB follows validated bench design; white solder mask/gold appearance is a final target. Initial prototype boards need not match.
 
-## Decisions remaining
-1. Module boundaries, interfaces and mechanical retention.
-2. Monochrome OLED size, resolution and control placement.
-3. Enclosure dimensions, smoke tint, materials, weight and PCB fabrication finish.
-4. Final processors, module choices and bill of materials after compatibility and cost checks.
+## Mechanical and storage proposals
+
+150 x 65 x 25 mm is the latest promotional-model reference, not a mechanical constraint. Final dimensions/weight TBD. Consider acrylic panels with printed frame, translucent PETG or professional clear-shell fabrication; evaluate finish, electrical insulation, strength and RF/IR transmission.
+
+Internal user storage plus MicroSD (32 GB provisional). Candidate flash layout: firmware and rollback slots, user filesystem and settings, adjusted for real bootloader/partition overhead. Preserve recovery path and validate supported rollback versions.
+
+## Budget and validation
+
+Initial maximum 3,000 CZK including delivery/reserve; an illustrative staged split is 800 core, 500 wireless, 750 other modules, 650 portable integration, 300 reserve. Not supplier quotations; custom PCB manufacturing not guaranteed in this budget. Do not buy before approval.
+
+Before integration: inventory parts, validate power/logic compatibility and connector pinout, confirm RF/legal constraints, test individual functions in owned lab, measure consumption, and document failures. Separate simulated results from physical measurements. No validated schematic, PCB, BOM, range or runtime yet.
