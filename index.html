@@ -27,6 +27,10 @@
     <link rel="stylesheet" href="style.css?v=39c866a" />
     <style>
       .hero .intro { bottom: max(84px, 5.7svh); }
+      footer { padding-left: max(226px, var(--pad)); padding-block: 17px; }
+      @media (max-width: 900px) {
+        footer { padding-left: var(--pad); padding-bottom: 82px; }
+      }
     </style>
   </head>
   <body id="top">
@@ -254,7 +258,8 @@
               });
             }
             const open = button.classList.contains('open');
-            const wide = !narrow.matches && (scrollY < 48 || button.matches(':hover, :focus-visible'));
+            const atEnd = document.querySelector("footer").getBoundingClientRect().bottom <= innerHeight + 2;
+            const wide = atEnd || (!narrow.matches && (scrollY < 48 || button.matches(':hover, :focus-visible')));
             let compact = !open && !wide;
             let hidden = false;
             if (!open) {
