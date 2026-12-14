@@ -218,7 +218,7 @@
       if (!closing) reveal();
     };
   };
-  function close() {
+  function close(home = false) {
     if (closing || !dialog.open) return;
     closing = true;
     const complete = dialog.classList.contains("inside");
@@ -230,8 +230,11 @@
       clear();
       dialog.close();
       document.body.append(...pointer);
-      entry.focus({ preventScroll: true });
-      window.scrollTo({ top: origin, behavior: "instant" });
+      if (home && location.hash === "#device") {
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
+      (home ? document.querySelector("header .brand") : entry).focus({ preventScroll: true });
+      window.scrollTo({ top: home ? 0 : origin, behavior: "instant" });
       closing = false;
     };
     if (reduced.matches || !complete) {
@@ -250,7 +253,8 @@
       "cubic-bezier(.68,0,.23,1)",
     ).onfinish = done;
   }
-  exit.onclick = close;
+  exit.onclick = () => close();
+  dialog.querySelector(".lab-home")?.addEventListener("click", () => close(true));
   dialog.oncancel = (e) => {
     e.preventDefault();
     close();
