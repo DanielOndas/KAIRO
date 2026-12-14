@@ -1,0 +1,477 @@
+#blueprint {
+  --bp-ink: #f4efe4;
+  --bp-hot: #ff9053;
+  --bp-muted: #a8b4b8;
+  --bp-rule: #445054;
+  --bp-edge: clamp(22px, 4.5vw, 110px);
+  --bp-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  background: #111518;
+  color: var(--bp-ink);
+  font:
+    500 16px/1.44 Manrope,
+    Arial,
+    sans-serif;
+  isolation: isolate;
+  position: relative;
+}
+#blueprint * {
+  box-sizing: border-box;
+}
+#blueprint [hidden] {
+  display: none !important;
+}
+#blueprint.ready {
+  height: 490svh;
+}
+#blueprint .drawing {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 0 var(--bp-edge);
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #111518 2%, transparent 55%),
+    radial-gradient(ellipse at 68% 47%, #22303988, transparent 65%),
+    repeating-linear-gradient(90deg, #76878a15 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, #76878a15 0 1px, transparent 1px 32px);
+}
+#blueprint :is(h2, p) {
+  margin: 0;
+  text-wrap: pretty;
+}
+#blueprint button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+#blueprint :is(button, input):focus-visible {
+  outline: 2px solid var(--bp-hot);
+  outline-offset: 3px;
+}
+#blueprint .micro {
+  font: 500 clamp(11px, 0.88vw, 15px)/1.4 var(--bp-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+}
+#blueprint .bp-head,
+#blueprint .bp-foot,
+#blueprint .brandmark,
+#blueprint .bp-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+#blueprint .bp-head {
+  border-bottom: 1px solid var(--bp-rule);
+  height: clamp(62px, 10svh, 118px);
+}
+#blueprint .brandmark {
+  font-size: clamp(19px, 1.66vw, 34px);
+  font-weight: 770;
+  letter-spacing: -0.05em;
+  gap: 12px;
+}
+#blueprint .brandmark img {
+  width: 37px;
+  height: 27px;
+  object-fit: contain;
+  filter: brightness(0) invert(0.92);
+}
+#blueprint .brandmark span {
+  font-size: 0.64em;
+  letter-spacing: 0;
+  border-left: 1px solid var(--bp-rule);
+  padding-left: 12px;
+}
+#blueprint .serial {
+  color: var(--bp-muted);
+}
+#blueprint .serial b {
+  color: var(--bp-hot);
+  font: inherit;
+  margin-left: 2em;
+}
+#blueprint .layout {
+  display: grid;
+  grid-template-columns: 26% 74%;
+  min-height: 0;
+  align-items: center;
+}
+#blueprint .readout {
+  z-index: 1;
+  position: relative;
+  pointer-events: none;
+}
+#blueprint .index {
+  color: var(--bp-hot);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+#blueprint .index:before {
+  content: "";
+  width: 25px;
+  height: 1px;
+  background: currentColor;
+}
+#blueprint h2 {
+  font-size: clamp(32px, 4.1vw, 96px);
+  font-weight: 570;
+  letter-spacing: -0.063em;
+  line-height: 1.04;
+  margin: 0.38em 0;
+}
+#blueprint .desc {
+  font-size: clamp(15px, 1.21vw, 24px);
+  color: #bfcbce;
+  max-width: 29ch;
+  line-height: 1.55;
+  letter-spacing: -0.012em;
+}
+#blueprint .bp-command {
+  pointer-events: auto;
+  justify-content: flex-start;
+  margin-top: 3svh;
+  color: var(--bp-muted);
+  gap: 10px;
+}
+#blueprint .auto {
+  min-height: 44px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+#blueprint .auto:before {
+  content: "";
+  border-left: 10px solid var(--bp-hot);
+  border-block: 6px solid transparent;
+}
+#blueprint .auto.on:before {
+  border: solid var(--bp-hot);
+  border-width: 0 3px;
+  width: 4px;
+  height: 12px;
+}
+#blueprint .canvas {
+  position: relative;
+  width: min(104%, 110svh);
+  aspect-ratio: 1.6;
+  justify-self: center;
+}
+#blueprint .canvas > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#blueprint .edge {
+  stroke: #eeeadd;
+  stroke-width: 2.6;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#blueprint .detail {
+  stroke: #d2dee1;
+  stroke-width: 1.65;
+}
+#blueprint .foil {
+  stroke: #ffaf75;
+  stroke-width: 1.7;
+}
+#blueprint .pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+#blueprint .pin span {
+  font: 600 12px var(--bp-mono);
+  color: var(--bp-hot);
+  background: #141a1d;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  box-shadow: 0 0 0 4px #12161988;
+}
+#blueprint .pin:is(:hover, :focus-visible, [aria-pressed="true"]) span {
+  color: #141a1d;
+  background: var(--bp-hot);
+  border-color: var(--bp-hot);
+}
+#blueprint .bp-foot {
+  border-top: 1px solid var(--bp-rule);
+  height: clamp(78px, 13svh, 140px);
+  position: relative;
+}
+#blueprint .bp-progress {
+  position: absolute;
+  height: 2px;
+  inset: -1px 0 auto;
+  background: var(--bp-hot);
+  transform-origin: left;
+}
+#blueprint .steps {
+  display: flex;
+  gap: clamp(14px, 2.4vw, 70px);
+}
+#blueprint .steps button {
+  color: var(--bp-muted);
+  height: 46px;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+#blueprint .steps button b {
+  font-weight: 400;
+  margin-right: 0.65em;
+  opacity: 0.65;
+}
+#blueprint .steps button[aria-current],
+#blueprint button:hover {
+  color: var(--bp-hot);
+}
+#blueprint .skip-drawing {
+  color: var(--bp-muted);
+  text-decoration: none;
+  padding: 10px 0;
+}
+#blueprint .compare {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2svh;
+  pointer-events: auto;
+}
+#blueprint input {
+  accent-color: var(--bp-hot);
+  cursor: ew-resize;
+  width: 100%;
+  min-width: 60px;
+  height: 36px;
+  margin: 0;
+}
+#blueprint .bp-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#blueprint .ticks {
+  letter-spacing: 0.24em;
+  opacity: 0.45;
+}
+#blueprint .detail-name {
+  color: var(--bp-hot);
+  font-weight: 650;
+  display: block;
+  margin-bottom: 5px;
+}
+#blueprint .dimension {
+  fill: var(--bp-hot);
+  font: 24px var(--bp-mono);
+  letter-spacing: 1px;
+}
+#blueprint .rule {
+  stroke: #ff995f;
+  stroke-width: 1.6;
+  fill: none;
+}
+#blueprint .annotation {
+  font: 24px var(--bp-mono);
+  letter-spacing: 1px;
+  fill: #d7dfdb;
+}
+#blueprint .bp-foot button {
+  touch-action: manipulation;
+}
+body:not(#top) #blueprint .skip-drawing {
+  display: none;
+}
+body#top #blueprint .bp-foot {
+  padding-left: 56px;
+}
+@media (max-width: 850px) and (orientation: portrait) {
+  #blueprint .drawing {
+    background-size: auto;
+    background-image:
+      radial-gradient(ellipse at 50% 45%, #202e3588, transparent 75%),
+      repeating-linear-gradient(90deg, #76878a15 0 1px, transparent 1px 22px),
+      repeating-linear-gradient(0deg, #76878a15 0 1px, transparent 1px 22px);
+  }
+  #blueprint .layout {
+    grid-template-columns: 100%;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+  }
+  #blueprint .readout {
+    grid-row: 2;
+    padding: 0 0 2.5svh;
+    min-height: clamp(210px, 30svh, 300px);
+  }
+  #blueprint .canvas {
+    width: min(110%, 72svh);
+  }
+  #blueprint h2 {
+    font-size: clamp(32px, 7vw, 52px);
+  }
+  #blueprint .desc {
+    max-width: 45ch;
+    font-size: clamp(15px, 2.4vw, 19px);
+    min-height: 4.65em;
+  }
+  #blueprint .bp-command {
+    margin-top: 5px;
+  }
+  #blueprint .compare {
+    margin: 0;
+    max-width: 100%;
+  }
+  #blueprint .serial span,
+  #blueprint .ticks,
+  #blueprint .steps b,
+  #blueprint .skip-drawing {
+    display: none;
+  }
+  #blueprint .steps {
+    justify-content: space-between;
+    width: 100%;
+    gap: 0;
+  }
+  #blueprint .bp-foot,
+  body#top #blueprint .bp-foot {
+    height: 74px;
+    padding: 0 0 15px;
+  }
+  body#top #blueprint .bp-foot {
+    height: 106px;
+    padding-bottom: 50px;
+  }
+  #blueprint .steps button {
+    font-size: clamp(10px, 2.65vw, 14px);
+  }
+  #blueprint .bp-head {
+    height: 65px;
+  }
+  #blueprint .pin span {
+    width: 28px;
+    height: 28px;
+  }
+  #blueprint .dimension {
+    font-size: 40px;
+  }
+  #blueprint .annotation {
+    font-size: 38px;
+  }
+  #blueprint .brandmark {
+    gap: 9px;
+  }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  #blueprint .bp-head {
+    height: 42px;
+  }
+  #blueprint .bp-foot {
+    height: 46px;
+  }
+  #blueprint .layout {
+    grid-template-columns: 36% 64%;
+  }
+  #blueprint .canvas {
+    width: min(98%, 108svh);
+  }
+  #blueprint .desc {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  #blueprint h2 {
+    font-size: 26px;
+    margin: 8px 0;
+  }
+  #blueprint .bp-command,
+  #blueprint .compare {
+    margin-top: 0;
+  }
+  #blueprint .skip-drawing,
+  #blueprint .steps b,
+  #blueprint .ticks {
+    display: none;
+  }
+  #blueprint .steps {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #blueprint .readout {
+    min-height: 0;
+    padding-bottom: 5px;
+  }
+  #blueprint .desc {
+    font-size: 14px;
+    min-height: 0;
+  }
+  #blueprint .canvas {
+    width: min(105%, 60svh);
+  }
+  #blueprint .bp-head {
+    height: 50px;
+  }
+  #blueprint h2 {
+    font-size: 28px;
+    margin: 7px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #blueprint.ready {
+    height: 100svh;
+  }
+  #blueprint .bp-command {
+    display: none;
+  }
+}
+#blueprint .canvas:has(.bp-pins) {
+  touch-action: pan-y;
+}
+#blueprint .canvas:has(.bp-pins) svg {
+  user-select: none;
+}
+#blueprint #bp-rear .foil {
+  stroke-width: 1.15;
+}
+#blueprint #bp-labels text {
+  font-size: 23px;
+}
+#blueprint h2 {
+  color: inherit;
+}
+@media (min-width: 851px) and (max-width: 1080px) {
+  #blueprint .steps button b {
+    display: none;
+  }
+}
+@media (max-width: 850px) and (orientation: portrait) {
+  #blueprint .bp-head .serial b {
+    margin-left: 0;
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  #blueprint .steps button {
+    min-width: 42px;
+  }
+  #blueprint .bp-foot .steps button {
+    letter-spacing: 0;
+  }
+}

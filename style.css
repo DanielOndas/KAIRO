@@ -306,17 +306,8 @@ h2 {
   gap: 3.8vw 5vw;
   align-items: start;
 }
-.device h2 { grid-column: 1 / -1; }
-.device img {
-  width: 100%;
-  height: auto;
-  border-radius: 0.6vw;
-}
-.device figcaption {
-  margin-top: 12px;
-  color: #56534c;
-  font-size: clamp(13px, 1vw, 22px);
-}
+.device h2 { grid-column: 1; }
+.hero nav { display:flex; gap:clamp(16px,2.4vw,36px); }
 .article-copy {
   font-size: clamp(17px, 1.34vw, 30px);
   line-height: 1.55;
@@ -770,3 +761,53 @@ footer .woven { stroke-dashoffset: 0; }
   #kumo.down { animation: none; }
   #kumo, #kumo::before, #kumo.down output, #kumo img, footer .web { transition: none; }
 }
+.portal{position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;min-height:clamp(530px,78svh,960px);padding:80px var(--pad);background:#121416;color:var(--paper);border-block:1px solid #ffffff20}
+.ghost{position:absolute;width:74%;right:-10%;top:50%;translate:0 -50%;fill:none;stroke:#e6e1d6;stroke-width:1.55;opacity:.5;mask-image:linear-gradient(90deg,transparent 4%,black 53%);transition:transform .65s ease-out;z-index:-1}
+.portal small,.gate,.enter-lab{font:12px/1.5 Menlo,monospace;text-transform:uppercase;letter-spacing:.1em}
+.portal small,.gate small{color:#ffa36d}
+.portal h2{margin:24px 0 15px}
+.portal p{font-size:clamp(17px,1.5vw,25px);color:#bfbbb3}
+.enter-lab{display:inline-flex;align-items:center;gap:40px;padding:14px 24px;border-radius:40px;background:var(--paper);color:#111416;margin-top:36px;font-weight:bold;transition:background .3s}
+.enter-lab span{font-size:19px;transition:transform .35s}
+.enter-lab:hover{background:#ffab76}
+.enter-lab:hover span{transform:translate(3px,-3px)}
+html:has(#lab[open]){overflow:hidden}
+body:has(#lab[open]) :is(#kumo,iframe.floatingchat-container,iframe.floatingchat-container-mobi){visibility:hidden!important}
+#lab{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100dvh;max-height:none;max-width:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;background:transparent;color:var(--paper)}
+#lab::backdrop{background:#080a0cdd;backdrop-filter:blur(14px);animation:veil .4s both}
+@keyframes veil{from{opacity:0}}
+#lab .hatch{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;z-index:3}
+.gate{width:min(380px,86vw);position:relative;padding:28px 30px;background:linear-gradient(125deg,#22272a,#121618);border:1px solid #788183;box-shadow:0 24px 100px #0009}
+.gate:before,.gate:after{content:'';position:absolute;inset:-1px;border:2px solid #efe9d9;clip-path:polygon(0 0,14px 0,14px 2px,2px 2px,2px 14px,0 14px)}
+.gate:after{rotate:180deg}
+.gate strong{display:block;font:560 clamp(26px,4vw,36px)/1.2 Manrope,sans-serif;letter-spacing:-.05em;text-transform:none;margin:14px 0 22px}
+.meter{height:3px;background:#ffffff20}
+.meter i{display:block;height:100%;background:#ffa36d;transform-origin:left;box-shadow:0 0 13px #ff905373}
+.stage{display:flex;justify-content:space-between;margin-top:12px;color:#c4c6c3;font-size:10px}
+.thread{position:absolute;bottom:calc(100% + 15px);left:calc(50% - 20px)}
+.thread:before{content:'';position:absolute;height:55vh;width:1px;background:#ded9cc;bottom:100%;left:50%}
+.thread img{width:40px;filter:brightness(0) invert(.9)}
+#lab #blueprint .drawing{height:100dvh}
+#lab #blueprint .bp-foot{padding:0;height:clamp(54px,11svh,120px)}
+#lab .brandmark{position:relative;z-index:2}
+#lab #blueprint .serial{display:flex;align-items:center;gap:clamp(12px,3vw,60px)}
+#lab #blueprint .leave{padding:10px 0 10px 14px;border-left:1px solid #52585c;color:var(--paper);text-transform:uppercase}
+#lab #blueprint .leave:hover,#lab .serial a:hover{color:#ffa36d}
+#lab .steps{width:100%;justify-content:space-between}
+#lab #blueprint .scout{padding-block:8px}
+@media(max-width:700px){
+ .portal{align-items:start;padding-top:60px;min-height:620px}
+ .ghost{width:125%;max-width:none;right:-14%;top:75%;opacity:.6;mask-image:linear-gradient(transparent,black 35%)}
+ .portal h2{font-size:13vw}
+ #lab #blueprint .brandmark{font-size:16px;gap:6px}
+ #lab #blueprint .brandmark img{width:27px}
+ #lab #blueprint .serial{font-size:10px;letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){#lab::backdrop{animation:none}.ghost{transition:none}}
+#lab[open]:not(.inside){overflow:hidden}
+.guides{position:absolute;inset:0;pointer-events:none}
+.guides i{position:absolute;inset:0 -100vw;border-block:1px solid #ffc19152;z-index:-1}
+.guides i+i{inset:-100vh 0;border:0;border-inline:1px solid #ffc19152}
+.lab-sound{background:none;border:none;color:#bebab1;cursor:pointer;font:11px Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;margin-left:10px;padding:14px 0}
+.lab-sound[aria-pressed=true],.lab-sound:hover{color:#ffa36d}
+@media(max-width:360px){.enter-lab{gap:20px;padding-inline:16px}}

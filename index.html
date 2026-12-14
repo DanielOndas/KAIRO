@@ -24,7 +24,8 @@
     <meta property="og:image:height" content="630" />
     <link rel="icon" type="image/png" href="assets/favicon.png" />
     <link rel="stylesheet" href="assets/matte.css" />
-    <link rel="stylesheet" href="style.css?v=39c866a" />
+    <link rel="stylesheet" href="style.css?v=407bceb" />
+    <link rel="stylesheet" href="assets/blueprint/sheet.css">
     <style>
       .hero .intro { bottom: max(84px, 5.7svh); }
       footer { padding-left: max(226px, var(--pad)); padding-block: 17px; }
@@ -73,7 +74,7 @@
           <a class="brand" href="#top" aria-label="KAIRO home"
             ><img src="assets/kumo.png" width="48" height="34" alt="" /><span lang="ja">カイロ</span></a
           >
-          <nav aria-label="Main"><a href="#device">Device</a></nav>
+          <nav aria-label="Main"><a href="#device">Inside KAIRO ↓</a></nav>
         </header>
         <div class="studio" aria-hidden="true">
           <img
@@ -119,20 +120,28 @@
           <p>A handheld electronics multitool.<span>Currently in development.</span></p>
         </div>
       </section>
-      <article class="device" id="device" aria-labelledby="device-title">
-        <h2 id="device-title">Inside KAIRO.</h2>
-        <figure>
-          <img src="assets/electronics-detail.webp" width="1440" height="810" loading="lazy"
-            alt="Close-up of the white motherboard with the processor, radio modules and two rows of gold contacts." />
-          <figcaption>KAIRO Minus motherboard · Concept render</figcaption>
-        </figure>
-        <div class="article-copy">
-          <p>KAIRO Minus is a pocket tool for exploring how everyday electronics work. The idea is to pick a tool in KairoOS with the physical buttons and see the result on the screen, even when you’re away from a computer.</p>
-          <p>On the board, the chip marked MCU is the microcontroller. It would run KairoOS and coordinate the radios. We’re planning Wi-Fi and Bluetooth Low Energy for checking signal strength, NFC for reading your own tags and infrared for testing TV remotes. We’re also exploring sub-GHz support for wireless sensors.</p>
-          <p>The gold contacts show where you could connect a sensor through the GPIO pins. You could watch its readings on screen, save them to a microSD card and transfer them to a computer over USB-C. The same port would charge the battery.</p>
-          <p>The transparent case and board are still concepts. Our next step is to test each part on the workbench before building the first integrated prototype.</p>
+      <section id="device" class="portal" aria-labelledby="device-title">
+        <svg class="ghost" viewBox="0 0 1600 1000" aria-hidden="true"></svg>
+        <div class="portal-copy">
+          <small>カイロ　 /　 DESIGN LAB　 002</small>
+          <h2 id="device-title">Inside KAIRO.</h2>
+          <p>Explore KAIRO Minus, layer by layer.</p>
+          <a class="enter-lab" href="blueprint.html" aria-haspopup="dialog">Enter the lab <span aria-hidden="true">↗</span></a>
+          <button type="button" class="lab-sound" aria-pressed="false">Sound off</button>
         </div>
-      </article>
+      </section>
+      <dialog id="lab" aria-label="KAIRO design lab">
+        <div class="hatch" aria-hidden="true">
+          <div class="gate"><div class="guides"><i></i><i></i></div>
+            <div class="thread"><img src="assets/kumo.png" alt=""></div>
+            <small>カイロ　 /　 LAB 002</small>
+            <strong>Entering the lab</strong>
+            <div class="meter"><i></i></div>
+            <div class="stage"><span>Opening assembly</span><output>00%</output></div>
+          </div>
+        </div>
+        <section id="blueprint" aria-label="Interactive assembly drawing"></section>
+      </dialog>
     </main>
 
     <footer>
@@ -251,6 +260,9 @@
         enabled.addEventListener('change', reset);
       })();
     </script>
+    <script src="assets/blueprint/geometry.js"></script>
+    <script src="assets/blueprint/sheet.js"></script>
+    <script src="assets/blueprint/lab.js"></script>
     <script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>
     <script>
       if (window.kofiWidgetOverlay) {
