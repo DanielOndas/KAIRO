@@ -367,7 +367,6 @@ footer {
   justify-content: space-between;
   padding: 2vw var(--pad);
   background: #101112;
-  border-top: 1px solid #ffffff30;
 }
 .coffee:focus-visible,
 .cta:focus-visible {
@@ -761,8 +760,25 @@ footer .woven { stroke-dashoffset: 0; }
   #kumo.down { animation: none; }
   #kumo, #kumo::before, #kumo.down output, #kumo img, footer .web { transition: none; }
 }
-.portal{position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;min-height:clamp(530px,78svh,960px);padding:80px var(--pad);background:#121416;color:var(--paper);border-block:1px solid #ffffff20}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(transparent, #12141680 55%, #121416 99%);
+}
+.portal{position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;min-height:clamp(530px,78svh,960px);padding:80px var(--pad);background:linear-gradient(#121416 75%,#101112);color:var(--paper)}
 .ghost{position:absolute;width:74%;right:-10%;top:50%;translate:0 -50%;fill:none;stroke:#e6e1d6;stroke-width:1.55;opacity:.5;mask-image:linear-gradient(90deg,transparent 4%,black 53%);transition:transform .65s ease-out;z-index:-1}
+.portal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(#121416, transparent 14%, transparent 85%, #101112);
+}
 .portal small,.gate,.enter-lab{font:12px/1.5 Menlo,monospace;text-transform:uppercase;letter-spacing:.1em}
 .portal small,.gate small{color:#ffa36d}
 .portal h2{margin:24px 0 15px}
