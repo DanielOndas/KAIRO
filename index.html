@@ -206,8 +206,82 @@
               backdrop-filter: blur(16px);
             }
             .floatingchat-donate-button.closed:hover { filter: brightness(1.12); }
+            .floatingchat-donate-button.closed {
+              border-radius: 40px !important;
+              overflow: hidden;
+              transition: padding .3s ease !important;
+            }
+            .floatingchat-donate-button span {
+              white-space: nowrap;
+              max-width: 130px;
+              overflow: hidden;
+              transition: max-width .3s ease, opacity .3s ease, margin .3s ease;
+            }
+            html.compact .floatingchat-donate-button.closed { padding: 0 5px !important; }
+            html.compact .closed .kofiimg { width: 36px !important; height: auto !important; }
+            html.compact .closed span { max-width: 0; margin: 0 !important; opacity: 0; }
+            @media (prefers-reduced-motion: reduce) {
+              .floatingchat-donate-button.closed, .floatingchat-donate-button span { transition: none !important; }
+            }
           `;
           doc.head.append(style);
+          const wrap = frame.parentElement;
+          const narrow = matchMedia('(max-width: 760px), (hover: none)');
+          const ranges = Array.from(document.querySelectorAll('main p, h1, h2, figcaption, nav a, footer a'), el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return range;
+          });
+          let pending = false;
+          function update() {
+            pending = false;
+            const button = doc.querySelector('.floatingchat-donate-button, .floatingchat-donate-button-mobi');
+            const box = frame.getBoundingClientRect();
+            if (!button || !box.height) return;
+            if (!button.hasAttribute('tabindex')) {
+              button.tabIndex = 0;
+              button.setAttribute('role', 'button');
+              button.setAttribute('aria-label', 'Support me');
+              button.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  button.click();
+                }
+              });
+            }
+            const open = button.classList.contains('open');
+            const wide = !narrow.matches && (scrollY < 48 || button.matches(':hover, :focus-visible'));
+            let compact = !open && !wide;
+            let hidden = false;
+            if (!open) {
+              for (const range of ranges) {
+                for (const line of range.getClientRects()) {
+                  if (line.bottom < box.bottom - 58 || line.top > box.bottom + 10 ||
+                      line.right < box.left - 10 || line.left > box.right + 8) continue;
+                  compact = true;
+                  if (line.left < box.left + 58) hidden = true;
+                }
+              }
+            }
+            doc.documentElement.classList.toggle('compact', compact);
+            wrap.style.transition = motion.matches ? 'none' : 'opacity .3s ease, clip-path .3s ease';
+            wrap.style.clipPath = compact ? 'inset(0 calc(100% - 48px) 0 0)' : 'inset(0)';
+            wrap.style.opacity = hidden ? '0' : '';
+            wrap.style.pointerEvents = hidden ? 'none' : '';
+            wrap.inert = hidden;
+          }
+          function schedule() {
+            if (!pending) requestAnimationFrame(update);
+            pending = true;
+          }
+          for (const type of ['scroll', 'resize', 'pageshow']) window.addEventListener(type, schedule, { passive: true });
+          for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout']) doc.addEventListener(type, schedule);
+          new ResizeObserver(schedule).observe(document.body);
+          new ResizeObserver(schedule).observe(frame);
+          new MutationObserver(schedule).observe(doc.body || doc, {
+            subtree: true, childList: true, attributes: true, attributeFilter: ['class']
+          });
+          schedule();
         }
         const controls = 'iframe.floatingchat-container, iframe.floatingchat-container-mobi';
         document.addEventListener('load', event => {
