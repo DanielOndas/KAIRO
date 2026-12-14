@@ -34,7 +34,7 @@
           <a class="brand" href="#top" aria-label="KAIRO home"
             ><img src="assets/kumo.png" width="48" height="34" alt="" /><span lang="ja">カイロ</span></a
           >
-          <nav aria-label="Main"><a href="#device">Device</a><a href="#support">Support</a></nav>
+          <nav aria-label="Main"><a href="#device">Device</a></nav>
         </header>
         <div class="studio" aria-hidden="true">
           <img
@@ -78,9 +78,6 @@
         </div>
         <div class="intro">
           <p>A handheld electronics multitool.<span>Currently in development.</span></p>
-          <a class="cta" href="#support"
-            >Support KAIRO <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5l15 15M5 20h14V6" /></svg
-          ></a>
         </div>
       </section>
       <article class="device" id="device" aria-labelledby="device-title">
@@ -97,19 +94,6 @@
           <p>The transparent case and board are still concepts. Our next step is to test each part on the workbench before building the first integrated prototype.</p>
         </div>
       </article>
-      <section class="support" id="support" aria-labelledby="support-title">
-        <div class="story">
-          <img
-            src="assets/board.webp"
-            width="1920"
-            height="1080"
-            loading="lazy"
-            alt="Concept detail of gold traces on the white circuit board."
-          />
-          <h2 id="support-title">Help build<br />KAIRO.</h2>
-          <p>Every coffee helps me buy parts for the first working prototype.</p>
-        </div>
-      </section>
     </main>
 
     <footer>
@@ -204,9 +188,32 @@
         kofiWidgetOverlay.draw('kairodevice', {
           'type': 'floating-chat',
           'floating-chat.donateButton.text': 'Support me',
-          'floating-chat.donateButton.background-color': '#00b9fe',
+          'floating-chat.donateButton.background-color': '#57595e',
           'floating-chat.donateButton.text-color': '#fff'
         });
+
+        // Ko-fi renders the desktop and mobile controls in separate frames.
+        function styleSupportButton(frame) {
+          const doc = frame.contentDocument;
+          if (!doc?.head || doc.getElementById('kairo-glass')) return;
+          const style = doc.createElement('style');
+          style.id = 'kairo-glass';
+          style.textContent = `
+            .floatingchat-donate-button.closed {
+              background: linear-gradient(165deg, rgba(255,255,255,.21), transparent 52%, rgba(255,255,255,.09)), rgba(48,50,54,.76) !important;
+              box-shadow: inset 0 1px 1px #ffffff80, inset 0 0 0 1px #ffffff38, inset 0 -2px 5px #ffffff12 !important;
+              -webkit-backdrop-filter: blur(16px);
+              backdrop-filter: blur(16px);
+            }
+            .floatingchat-donate-button.closed:hover { filter: brightness(1.12); }
+          `;
+          doc.head.append(style);
+        }
+        const controls = 'iframe.floatingchat-container, iframe.floatingchat-container-mobi';
+        document.addEventListener('load', event => {
+          if (event.target.matches?.(controls)) styleSupportButton(event.target);
+        }, true);
+        document.querySelectorAll(controls).forEach(styleSupportButton);
       }
     </script>
   </body>
