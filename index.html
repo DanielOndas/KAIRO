@@ -108,14 +108,6 @@
           />
           <h2 id="support-title">Help build<br />KAIRO.</h2>
           <p>Every coffee helps me buy parts for the first working prototype.</p>
-          <a class="coffee" href="https://ko-fi.com/kairodevice" target="_blank" rel="noopener noreferrer">
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h2a3 3 0 0 1 0 6h-2M7 3v2m4-2v2" />
-            </svg>
-            Buy me a coffee
-            <span class="sr">on Ko-fi (opens in a new tab)</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg>
-          </a>
         </div>
       </section>
     </main>
@@ -205,6 +197,17 @@
       hero.addEventListener("pointercancel", centerHero);
       window.addEventListener("blur", centerHero);
       motion.addEventListener("change", centerHero);
+    </script>
+    <script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>
+    <script>
+      if (window.kofiWidgetOverlay) {
+        kofiWidgetOverlay.draw('kairodevice', {
+          'type': 'floating-chat',
+          'floating-chat.donateButton.text': 'Support me',
+          'floating-chat.donateButton.background-color': '#00b9fe',
+          'floating-chat.donateButton.text-color': '#fff'
+        });
+      }
     </script>
   </body>
 </html>
