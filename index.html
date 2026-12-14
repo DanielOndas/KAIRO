@@ -179,13 +179,8 @@
         if (e.key === "Escape") climb();
       });
       window.addEventListener("scroll", climb, { passive: true });
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
-        try {
-          if (!sessionStorage.getItem("kumo-welcome")) {
-            sessionStorage.setItem("kumo-welcome", "1");
-            timer = setTimeout(greet, 350);
-          }
-        } catch { /* Manual greetings still work without storage. */ }
+      if (!location.hash || location.hash === "#top") {
+        timer = setTimeout(greet, 350);
       }
     </script>
     <script>
