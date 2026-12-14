@@ -29,6 +29,7 @@
       .hero .intro { bottom: max(84px, 5.7svh); }
       footer { padding-left: max(226px, var(--pad)); padding-block: 17px; }
       @media (max-width: 900px) {
+        .device :is(p, h2, figcaption) { margin-left: max(0px, calc(74px - var(--pad))); }
         footer { padding-left: var(--pad); padding-bottom: 82px; }
       }
     </style>
@@ -261,23 +262,18 @@
             const atEnd = document.querySelector("footer").getBoundingClientRect().bottom <= innerHeight + 2;
             const wide = atEnd || (!narrow.matches && (scrollY < 48 || button.matches(':hover, :focus-visible')));
             let compact = !open && !wide;
-            let hidden = false;
             if (!open) {
               for (const range of ranges) {
                 for (const line of range.getClientRects()) {
                   if (line.bottom < box.bottom - 58 || line.top > box.bottom + 10 ||
                       line.right < box.left - 10 || line.left > box.right + 8) continue;
                   compact = true;
-                  if (line.left < box.left + 58) hidden = true;
                 }
               }
             }
             doc.documentElement.classList.toggle('compact', compact);
-            wrap.style.transition = reduced.matches ? 'none' : 'opacity .3s ease, clip-path .3s ease';
+            wrap.style.transition = reduced.matches ? 'none' : 'clip-path .3s ease';
             wrap.style.clipPath = compact ? 'inset(0 calc(100% - 48px) 0 0)' : 'inset(0)';
-            wrap.style.opacity = hidden ? '0' : '';
-            wrap.style.pointerEvents = hidden ? 'none' : '';
-            wrap.inert = hidden;
           }
           function schedule() {
             if (!pending) requestAnimationFrame(update);
