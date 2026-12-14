@@ -679,7 +679,17 @@ footer {
   width: 48px;
   pointer-events: none;
   transform-origin: top;
+  translate: 0 -52px;
+  visibility: hidden;
+  transition: translate .52s ease, visibility 0s .52s;
 }
+#kumo.down {
+  translate: 0 0;
+  visibility: visible;
+  transition-delay: 0s;
+  animation: sway 1.6s ease-out;
+}
+#kumo:not(.down) button { pointer-events: none; }
 #kumo::before {
   content: "";
   display: block;
@@ -690,7 +700,7 @@ footer {
   transition: height .52s cubic-bezier(.27,.9,.42,1.22);
 }
 #kumo.down::before { height: clamp(90px,16vh,180px); }
-#kumo.down { animation: sway 1.6s ease-out; }
+
 @keyframes sway {
   0% { transform: rotate(12deg); }
   32% { transform: rotate(-6deg); }
@@ -713,9 +723,6 @@ footer {
   image-rendering: pixelated;
   filter: drop-shadow(0 1px 3px #101112);
   transition: transform .2s;
-}
-@media (hover:hover) {
-  #kumo:not(.down) button:hover img { transform: translateY(-9px); }
 }
 #kumo output {
   position: absolute;
@@ -742,7 +749,7 @@ footer {
 #kumo.down output { opacity: 1; transition: opacity .16s .48s; }
 @media (max-width: 850px) {
   #kumo { right: 0; }
-  #kumo:not(.down) button { transform: translateY(-20px); }
+
   #kumo output { right: 5px; }
 }
 footer { position: relative; }
@@ -761,5 +768,5 @@ footer .web {
 footer .woven { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) {
   #kumo.down { animation: none; }
-  #kumo::before, #kumo.down output, #kumo img, footer .web { transition: none; }
+  #kumo, #kumo::before, #kumo.down output, #kumo img, footer .web { transition: none; }
 }
