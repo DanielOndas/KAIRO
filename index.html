@@ -131,7 +131,63 @@
       <a href="#top"
         >Back to top <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M3 11l9-9 9 9" /></svg
       ></a>
+      <svg class="web" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+        <path pathLength="1" d="M0 100L100 100V0M100 100L10 63M100 100L30 30M100 100L63 10
+          M10 100Q18 84 17 66Q32 61 36 36Q61 32 66 17Q84 18 100 10
+          M36 100Q43 89 41 76Q54 71 55 55Q71 54 76 41Q89 43 100 36
+          M62 100Q66 93 65 86Q72 82 73 73Q82 72 86 65Q93 66 100 62"/>
+      </svg>
     </footer>
+    <div id="kumo" hidden>
+      <button type="button" aria-label="Say hello to Kumo"><img src="assets/kumo.png" alt="" /></button>
+      <output></output>
+    </div>
+    <script>
+      const web = document.querySelector(".web");
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          web.classList.add("woven");
+          observer.disconnect();
+        });
+        observer.observe(web);
+      } else web.classList.add("woven");
+
+      const kumo = document.querySelector("#kumo");
+      const greetings = ["Hello, human.", "Welcome to my web.", "こんにちは。", "You're early. We're still building."];
+      if (new Date().getHours() >= 22) greetings.push("It's getting late.");
+      let timer, taps = 0;
+      function climb() {
+        clearTimeout(timer);
+        kumo.classList.remove("down");
+        kumo.querySelector("output").textContent = "";
+        taps = 0;
+      }
+      function greet() {
+        clearTimeout(timer);
+        const line = greetings[Math.floor(Math.random() * greetings.length)];
+        kumo.querySelector("output").textContent = taps >= 3 ? "Stop that." : line;
+        kumo.classList.add("down");
+        timer = setTimeout(climb, 2700);
+      }
+      kumo.hidden = false;
+      kumo.querySelector("button").addEventListener("click", () => {
+        taps++;
+        greet();
+      });
+      window.addEventListener("keydown", e => {
+        if (e.key === "Escape") climb();
+      });
+      window.addEventListener("scroll", climb, { passive: true });
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash) {
+        try {
+          if (!sessionStorage.getItem("kumo-welcome")) {
+            sessionStorage.setItem("kumo-welcome", "1");
+            timer = setTimeout(greet, 350);
+          }
+        } catch { /* Manual greetings still work without storage. */ }
+      }
+    </script>
     <script>
       // Move the photograph and its matte together so the case never doubles.
       const hero = document.querySelector(".hero");
