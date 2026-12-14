@@ -827,3 +827,21 @@ body:has(#lab[open]) :is(#kumo,iframe.floatingchat-container,iframe.floatingchat
 .lab-sound{background:none;border:none;color:#bebab1;cursor:pointer;font:11px Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;margin-left:10px;padding:14px 0}
 .lab-sound[aria-pressed=true],.lab-sound:hover{color:#ffa36d}
 @media(max-width:360px){.enter-lab{gap:20px;padding-inline:16px}}
+
+#lab .lab-end {
+  display: grid;
+  justify-items: center;
+  background: #111518;
+  padding: 18px 12px calc(38px + env(safe-area-inset-bottom));
+}
+#lab .lab-home {
+  background: #ff995e;
+  color: #141414;
+  border: none;
+  border-radius: 100px;
+  padding: 18px clamp(18px, 4vw, 40px);
+  font: 800 clamp(16px, 2vw, 21px)/1.3 Manrope, sans-serif;
+  cursor: pointer;
+}
+#lab .lab-home:hover, #lab .lab-home:focus-visible { background: var(--paper); }
+#lab .lab-home span { margin-right: 10px; }
