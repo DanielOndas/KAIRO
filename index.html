@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KAIRO Minus / カイロ — A handheld electronics multitool</title>
+    <meta
+      name="description"
+      content="An independent handheld electronics project in development in Prague. Explore the KAIRO Minus concept and help build the first working prototype."
+    />
+    <meta name="theme-color" content="#151719" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="KAIRO Minus / カイロ" />
+    <meta
+      property="og:description"
+      content="A handheld electronics multitool in development in Prague. See the concept and follow the first prototype."
+    />
+    <meta property="og:image" content="assets/share.jpg" />
+    <meta
+      property="og:image:alt"
+      content="KAIRO Minus concept render with a transparent case and a monochrome display"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="assets/matte.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#device">Skip to device</a>
+    <main>
+      <section class="hero" aria-label="KAIRO Minus">
+        <header>
+          <a class="brand" href="#top" aria-label="KAIRO home"
+            ><img src="assets/kumo.png" width="48" height="34" alt="" /><span lang="ja">カイロ</span></a
+          >
+          <nav aria-label="Main"><a href="#device">Device</a><a href="#support">Support</a></nav>
+        </header>
+        <div class="studio" aria-hidden="true">
+          <img
+            class="surface"
+            src="assets/minus.webp"
+            srcset="assets/minus-small.webp 1440w, assets/minus.webp 2560w"
+            sizes="(max-width: 700px) 125vw, 88vw"
+            fetchpriority="high"
+            width="2560"
+            height="1440"
+            alt=""
+          />
+        </div>
+        <h1>
+          <span class="sr">KAIRO Minus</span>
+          <svg aria-hidden="true" viewBox="0 0 1200 250" preserveAspectRatio="none" fill="currentColor">
+            <text
+              x="-19"
+              dx="0 29 0 0 10"
+              y="239"
+              font-size="319"
+              textLength="1046"
+              lengthAdjust="spacingAndGlyphs"
+            >
+              KAIRO
+            </text>
+            <path d="M1062 104h138v53h-138z" />
+          </svg>
+        </h1>
+        <div class="studio foreground">
+          <img
+            class="product"
+            src="assets/minus.webp"
+            srcset="assets/minus-small.webp 1440w, assets/minus.webp 2560w"
+            sizes="(max-width: 700px) 125vw, 88vw"
+            fetchpriority="high"
+            width="2560"
+            height="1440"
+            alt="Concept render of KAIRO Minus showing its clear shell, Kumo on the display and physical buttons."
+          />
+        </div>
+        <div class="intro">
+          <p>A handheld electronics multitool.<span>Currently in development.</span></p>
+          <a class="cta" href="#support"
+            >Support KAIRO <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5l15 15M5 20h14V6" /></svg
+          ></a>
+        </div>
+      </section>
+      <article class="device" id="device" aria-labelledby="device-title">
+        <h2 id="device-title">Inside KAIRO.</h2>
+        <figure>
+          <img src="assets/electronics-detail.webp" width="1440" height="810" loading="lazy"
+            alt="Close-up of the white motherboard with the processor, radio modules and two rows of gold contacts." />
+          <figcaption>KAIRO Minus motherboard · Concept render</figcaption>
+        </figure>
+        <div class="article-copy">
+          <p>KAIRO Minus is a pocket tool for exploring how everyday electronics work. The idea is to pick a tool in KairoOS with the physical buttons and see the result on the screen, even when you’re away from a computer.</p>
+          <p>On the board, the chip marked MCU is the microcontroller. It would run KairoOS and coordinate the radios. We’re planning Wi-Fi and Bluetooth Low Energy for checking signal strength, NFC for reading your own tags and infrared for testing TV remotes. We’re also exploring sub-GHz support for wireless sensors.</p>
+          <p>The gold contacts show where you could connect a sensor through the GPIO pins. You could watch its readings on screen, save them to a microSD card and transfer them to a computer over USB-C. The same port would charge the battery.</p>
+          <p>The transparent case and board are still concepts. Our next step is to test each part on the workbench before building the first integrated prototype.</p>
+        </div>
+      </article>
+      <section class="support" id="support" aria-labelledby="support-title">
+        <div class="story">
+          <img
+            src="assets/board.webp"
+            width="1920"
+            height="1080"
+            loading="lazy"
+            alt="Concept detail of gold traces on the white circuit board."
+          />
+          <h2 id="support-title">Help build<br />KAIRO.</h2>
+          <p>Every coffee helps me buy parts for the first working prototype.</p>
+          <a class="coffee" href="https://ko-fi.com/kairodevice" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h2a3 3 0 0 1 0 6h-2M7 3v2m4-2v2" />
+            </svg>
+            Buy me a coffee
+            <span class="sr">on Ko-fi (opens in a new tab)</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand" href="#top" aria-label="KAIRO home"
+        ><img src="assets/kumo.png" width="48" height="34" alt="" /><span lang="ja">カイロ</span></a
+      >
+      <div class="project-links" role="group" aria-label="Project updates">
+        <a href="https://www.instagram.com/kairo_device/">Instagram</a>
+        <a href="https://github.com/DanielOndas/KAIRO">GitHub</a>
+      </div>
+      <a href="#top"
+        >Back to top <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22V2M3 11l9-9 9 9" /></svg
+      ></a>
+    </footer>
+    <script>
+      // Move the photograph and its matte together so the case never doubles.
+      const hero = document.querySelector(".hero");
+      const motion = matchMedia(
+        "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)",
+      );
+      function centerHero() {
+        hero.style.removeProperty("--dx");
+        hero.style.removeProperty("--dy");
+      }
+      hero.addEventListener("pointermove", (event) => {
+        if (!motion.matches || event.pointerType !== "mouse") return;
+        const rect = hero.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        const y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+        hero.style.setProperty("--dx", x * Math.min(12, rect.width * 0.009) + "px");
+        hero.style.setProperty("--dy", y * Math.min(9, rect.height * 0.01) + "px");
+      });
+      hero.addEventListener("pointerleave", centerHero);
+      hero.addEventListener("pointercancel", centerHero);
+      window.addEventListener("blur", centerHero);
+      motion.addEventListener("change", centerHero);
+    </script>
+  </body>
+</html>
