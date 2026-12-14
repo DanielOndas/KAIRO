@@ -25,6 +25,9 @@
     <link rel="icon" type="image/png" href="assets/favicon.png" />
     <link rel="stylesheet" href="assets/matte.css" />
     <link rel="stylesheet" href="style.css?v=39c866a" />
+    <style>
+      .hero .intro { bottom: max(84px, 5.7svh); }
+    </style>
   </head>
   <body id="top">
     <a class="skip" href="#device">Skip to device</a>
@@ -226,6 +229,7 @@
           `;
           doc.head.append(style);
           const wrap = frame.parentElement;
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)');
           const narrow = matchMedia('(max-width: 760px), (hover: none)');
           const ranges = Array.from(document.querySelectorAll('main p, h1, h2, figcaption, nav a, footer a'), el => {
             const range = document.createRange();
@@ -264,7 +268,7 @@
               }
             }
             doc.documentElement.classList.toggle('compact', compact);
-            wrap.style.transition = motion.matches ? 'none' : 'opacity .3s ease, clip-path .3s ease';
+            wrap.style.transition = reduced.matches ? 'none' : 'opacity .3s ease, clip-path .3s ease';
             wrap.style.clipPath = compact ? 'inset(0 calc(100% - 48px) 0 0)' : 'inset(0)';
             wrap.style.opacity = hidden ? '0' : '';
             wrap.style.pointerEvents = hidden ? 'none' : '';
@@ -274,6 +278,7 @@
             if (!pending) requestAnimationFrame(update);
             pending = true;
           }
+          reduced.addEventListener("change", schedule);
           for (const type of ['scroll', 'resize', 'pageshow']) window.addEventListener(type, schedule, { passive: true });
           for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout']) doc.addEventListener(type, schedule);
           new ResizeObserver(schedule).observe(document.body);
