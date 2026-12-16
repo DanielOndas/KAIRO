@@ -1,12 +1,11 @@
-// Edit these three values to update the public tracker. All amounts are USD.
+// Edit these two values to update the public tracker. All amounts are USD.
 const funding = {
   received: 23, // Cash contributions + estimated value of donated equipment
-  goal: 430,
-  updated: "2026-12-16"
+  goal: 430
 };
 
 (() => {
-  const { received, goal, updated } = funding;
+  const { received, goal } = funding;
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 });
   if (Number.isFinite(received) && received >= 0 && Number.isFinite(goal) && goal > 0) {
     const percent = received / goal * 100;
@@ -20,8 +19,6 @@ const funding = {
     document.getElementById("funding-fill").style.width = Math.min(100, percent) + "%";
     document.getElementById("funding-values").hidden = false;
     document.getElementById("funding-unavailable").hidden = true;
-    const date = new Date(updated + "T12:00:00Z");
-    if (!Number.isNaN(date.getTime())) document.getElementById("funding-date").textContent = "Last updated " + new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(date);
   }
   const link = document.getElementById("support-donate");
   const dialog = document.getElementById("donate-dialog");
