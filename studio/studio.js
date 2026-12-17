@@ -224,29 +224,70 @@ function batch(layer){
  }
 }
 function resize(){if(!renderer)return;const w=$('viewport').clientWidth,h=$('viewport').clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.fov=Math.max(38,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(24))/camera.aspect)));camera.updateProjectionMatrix()}
+const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+async function loadingPhase(message,progress){
+ $('loading').textContent=message;
+ if(Number.isFinite(progress))$('loadProgress').value=progress;else $('loadProgress').removeAttribute('value');
+ // Let the overlay paint before the next expensive startup task.
+ await nextFrame();await nextFrame();
+}
+async function waitForGPU(){
+ const gl=renderer.getContext();
+ if(!gl.fenceSync)return;
+ const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!sync)return;
+ gl.flush();
+ try{
+  const until=performance.now()+2000;
+  while(performance.now()<until){
+   const result=gl.clientWaitSync(sync,0,0);
+   if(result!==gl.TIMEOUT_EXPIRED)break;
+   await nextFrame();
+  }
+ }finally{gl.deleteSync(sync)}
+}
 async function init(){
  try{
+  await loadingPhase("Preparing the graphics engine…");
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));renderer.setClearColor(0,0);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
   $('viewport').append(renderer.domElement);scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(38,1,.05,30);camera.position.copy(views.hero);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=!reduce;controls.enablePan=false;controls.minDistance=1.1;controls.maxDistance=7;controls.autoRotateSpeed=.9;
+  await loadingPhase("Preparing studio lighting…");
   const pmrem=new THREE.PMREMGenerator(renderer);const room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.05).texture;room.dispose();pmrem.dispose();
   const key=new THREE.DirectionalLight(0xfff1de,1.65);key.position.set(1,3,4);scene.add(key);const fill=new THREE.DirectionalLight(0xdce9ff,.75);fill.position.set(-3,1,1);scene.add(fill);
   new ResizeObserver(resize).observe($('viewport'));resize();
-  const gltf=await new GLTFLoader().loadAsync('./kairo.glb',e=>{if(e.total)$('loading').textContent='Loading model · '+Math.round(e.loaded/e.total*100)+'%'});
+  await loadingPhase('Downloading 3D model…',0);
+  const gltf=await new GLTFLoader().loadAsync('./kairo.glb',e=>{
+   if(e.lengthComputable&&e.total){
+    const percent=Math.round(e.loaded/e.total*100);
+    $('loading').textContent='Downloading 3D model · '+percent+'%';$('loadProgress').value=percent;
+   }else{$('loadProgress').removeAttribute('value');$('loading').textContent='Downloading 3D model…'}
+  });
+  await loadingPhase('Assembling the model…');
   const base=gltf.scene;const master=base.children.find(o=>o.name.includes('MASTER'))||base;
   // glTF maps Blender's front normal onto +Y. Rotate it to face +Z for orbit controls.
   model=new THREE.Group();model.add(base);base.rotation.x=Math.PI/2;model.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(base),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());const scale=1.65/size.x;model.scale.setScalar(scale);base.position.copy(center).multiplyScalar(-1);scene.add(model);
   for(const [id,label,regex,delta,shell] of partSpecs){
    const object=master.children.find(o=>regex.test(o.name));if(!object)continue;
-   batch(object);const l={id,label,object,original:object.position.clone(),target:object.position.clone(),delta:new THREE.Vector3(...delta),shell};
+   await nextFrame();batch(object);const l={id,label,object,original:object.position.clone(),target:object.position.clone(),delta:new THREE.Vector3(...delta),shell};
    layers.push(l);object.traverse(m=>{if(m.isMesh&&m.geometry.attributes.position?.count)meshLayers.set(m,l)});
    const option=document.createElement('option');option.value=id;option.textContent=label;$('partPicker').append(option);
   }
   initPartInteraction();
   base.traverse(o=>{if(o.isMesh){for(const m of [].concat(o.material))mats.add(m)}});
-  ready=true;$('fallback').hidden=true;$('loading').hidden=true;for(const id of ['snapshot','share','download'])$(id).disabled=false;
-  update();setView('hero');document.documentElement.dataset.studioReady='true';
+  ready=true;update();setView('hero');
+  for(const l of layers)l.object.position.copy(l.target);
+  await loadingPhase('Optimizing materials and rendering…');
+  await renderer.compileAsync(scene,camera);
+  renderer.render(scene,camera);
+  await waitForGPU();
+  await nextFrame();
+  $('fallback').hidden=true;
+  for(const id of ['snapshot','share','download'])$(id).disabled=false;
+  $('studioMain').inert=false;$('studioMain').setAttribute('aria-busy','false');
+  document.body.classList.add('studio-ready');
+  document.documentElement.dataset.studioReady='true';
+  $('studioLoader').setAttribute('aria-hidden','true');
   renderer.setAnimationLoop(()=>{for(const l of layers){if(drag?.layer===l||reduce)l.object.position.copy(l.target);else l.object.position.lerp(l.target,.13)}if(!drag)controls.update();renderer.render(scene,camera)});
- }catch(e){console.error(e);$('loading').textContent='3D preview unavailable. Original concept shown.';renderer?.domElement.remove();notice('The 3D model requires a WebGL-capable browser.');document.documentElement.dataset.studioReady='error'}
+ }catch(e){console.error(e);ready=false;renderer?.setAnimationLoop(null);renderer?.domElement.remove();$('loading').textContent='Could not load the 3D studio. Check your connection or WebGL support.';$('loadProgress').hidden=true;$('loadRetry').hidden=false;document.documentElement.dataset.studioReady='error'}
 }
 update();init();
