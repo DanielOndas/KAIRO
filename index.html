@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>KAIRO Minus / カイロ — A handheld electronics multitool</title>
@@ -68,6 +69,30 @@
     <link rel="stylesheet" href="support.css?v=2">
     <script defer src="funding.js?v=2"></script>
   <style>@media(max-width:480px){.hero nav{gap:10px;font-size:12px}.hero .brand{gap:6px}}</style>
+    <style>
+      #waitlist {background:linear-gradient(var(--ink),#101112);padding:clamp(62px,9vw,140px) 5%;text-align:center;color:var(--paper)}
+      #waitlist h2 {position:static;transform:none;width:auto;height:auto;font:750 clamp(36px,6vw,82px)/1.07 Manrope,sans-serif;letter-spacing:-.06em}
+      #wait-title span,#waitlist a {color:#d5b989}
+      #waitlist a {text-decoration:underline}
+      #waitlist p {margin:18px auto 0;color:var(--soft);max-width:510px;line-height:1.55}
+      #waitlist .sib-form,#waitlist #sib-container {font:inherit;background:transparent;padding:0;color:inherit;text-align:left;max-width:510px;margin:auto;border:0}
+      #waitlist .sib-form {margin-top:32px}
+      #waitlist .sib-form-block {padding:0}
+      #waitlist .entry__label,#waitlist .wait-consent,#waitlist #wait-privacy {font:500 14px/1.55 Manrope,sans-serif;color:var(--soft)}
+      #waitlist .entry__field {margin-top:7px;background:transparent;border:0;height:auto}
+      #waitlist #EMAIL,#waitlist button {display:block;width:100%;border-radius:12px;padding:14px 18px;font:600 16px/1.5 Manrope,sans-serif;height:auto}
+      #waitlist #EMAIL {border:1px solid #84827c;background:#202122;color:var(--paper)}
+      #waitlist #EMAIL::placeholder {color:#aba9a4}
+      #waitlist button {background:var(--paper);color:var(--ink);border:0;text-align:center}
+      #waitlist button:hover {background:#d5b989}
+      #waitlist :focus-visible {outline:3px solid #d5b989;outline-offset:3px}
+      #waitlist .wait-consent {display:flex;gap:12px;margin:18px 0}
+      #wait-consent {flex:none;width:19px;height:19px;margin:2px 0;accent-color:#d5b989}
+      :where(.sib-form-message-panel),#waitlist .sib-hide-loader-icon {display:none}
+      #waitlist .sib-form-message-panel {padding:12px;margin-bottom:16px;border:1px solid;border-radius:10px}
+      #waitlist #error-message,#waitlist .entry__error {color:#ffbcb5;background:#381e20}
+      #waitlist #success-message {color:#c6efd5;background:#183125}
+    </style>
   </head>
   <body id="top">
     <a class="skip" href="#device">Skip to device</a>
@@ -133,6 +158,46 @@
           <button type="button" class="lab-sound" aria-pressed="false">Sound off</button>
         </div>
       </section>
+      <section id="waitlist" aria-labelledby="wait-title">
+        <h2 id="wait-title">Join the KAIRO waitlist<span>.</span></h2>
+        <p>Follow the prototype build and hear when early access opens.</p>
+        <div class="sib-form">
+          <div id="sib-form-container" class="sib-form-container">
+            <div id="error-message" role="alert" aria-atomic="true" class="sib-form-message-panel">
+              <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">We couldn’t save your signup. Check your email address and try again.</span></div>
+            </div>
+            <div id="success-message" role="status" aria-atomic="true" class="sib-form-message-panel">
+              <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">Thanks! We received your request. Check your inbox for any confirmation steps.</span></div>
+            </div>
+            <div id="sib-container" class="sib-container--large sib-container--vertical">
+              <form id="sib-form" method="POST" action="https://0d85e575.sibforms.com/serve/MUIFAPM_U7zPv58K3EOy1uKFdEIjet4e8LCIxGosFMIuy7DFIawiysNkVhaiWEE-SrhTGzD2Mn6yTpck2ZMlo8LSr61ELTijm2CEI4DaHJhddGr3U9RJDFEVRvgQfLQPTSem_Bs89yGZ04LgdRPz6Yu1dvolAisrLSwLCpt3fl-IrJb_Ty7gQtuLmr6Izumxo93b7lhA0qmK6Csx4w==" data-type="subscription">
+                <div class="sib-input sib-form-block">
+                  <div class="form__entry entry_block">
+                    <div class="form__label-row">
+                      <label class="entry__label" for="EMAIL">Email address</label>
+                      <div class="entry__field">
+                        <input class="input" type="email" name="EMAIL" id="EMAIL" required data-required="true" autocomplete="email" placeholder="you@example.com" aria-describedby="email-error wait-privacy">
+                      </div>
+                    </div>
+                    <div id="email-error" class="entry__error entry__error--primary" role="alert"></div>
+                  </div>
+                </div>
+                <label class="wait-consent"><input type="checkbox" required id="wait-consent"> I agree to receive KAIRO development updates and early access announcements by email.</label>
+                <div class="sib-form-block">
+                  <button type="submit" form="sib-form" class="sib-form-block__button sib-form-block__button-with-loader">
+                    <svg aria-hidden="true" class="icon clickable__icon progress-indicator__icon sib-hide-loader-icon" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+                    Join the waitlist
+                  </button>
+                </div>
+                <input type="text" name="email_address_check" value="" class="input--hidden" hidden tabindex="-1" autocomplete="off">
+                <input type="hidden" name="locale" value="en">
+              </form>
+            </div>
+          </div>
+        </div>
+        <p id="wait-privacy">KAIRO uses <a href="https://www.brevo.com/legal/privacypolicy/">Brevo</a> to store your email and send these updates. Unsubscribe anytime using the link in each email.</p>
+      </section>
+
       <section id="support" class="support-page" aria-labelledby="support-title">
         <div class="support-main">
           <section class="support-intro" aria-labelledby="support-title">
@@ -414,5 +479,29 @@
         document.querySelectorAll(controls).forEach(styleSupportButton);
       }
     </script>
+    <script>
+      window.REQUIRED_CODE_ERROR_MESSAGE = 'Please choose a country code';
+      window.LOCALE = 'en';
+      window.EMAIL_INVALID_MESSAGE = window.SMS_INVALID_MESSAGE = "The information provided is invalid. Please review the field format and try again.";
+      window.REQUIRED_ERROR_MESSAGE = "This field cannot be left blank. ";
+      window.GENERIC_INVALID_MESSAGE = "The information provided is invalid. Please review the field format and try again.";
+      window.INVALID_NUMBER = "The information provided is invalid. Please review the field format and try again.";
+      window.INVALID_DATE = "Please enter a valid date";
+      window.REQUIRED_MULTISELECT_MESSAGE = 'Please select at least 1 option';
+      window.translation = {common: {
+        selectedList: '{quantity} list selected',
+        selectedLists: '{quantity} lists selected',
+        selectedOption: '{quantity} selected',
+        selectedOptions: '{quantity} selected',
+      }};
+      var AUTOHIDE = Boolean(0);
+      document.getElementById('sib-form').addEventListener('submit', function (event) {
+        if (!this.reportValidity()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }, true);
+    </script>
+    <script defer src="https://sibforms.com/forms/end-form/build/main.js"></script>
   </body>
 </html>
