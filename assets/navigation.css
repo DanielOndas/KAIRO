@@ -50,3 +50,43 @@ body.support-route main{padding-top:var(--kairo-nav-offset);background:#101112;m
   @view-transition { navigation:none; }
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation-duration:0s!important }
 }
+
+/* Shared Kumo cursor */
+#kumo-pointer, #kumo-tip { display: none; }
+@media (any-pointer: fine) and (any-hover: hover) and (forced-colors: none) {
+  html.spider-on, .spider-on body, .spider-on body * { cursor: none !important; }
+  .spider-on #kumo-pointer, .spider-on #kumo-tip {
+    display: block;
+    position: fixed;
+    inset: 0 auto auto 0;
+    pointer-events: none;
+    user-select: none;
+    z-index: 2147483646;
+    translate: -50% -50%;
+  }
+  #kumo-pointer {
+    width: 26px;
+    height: auto;
+    filter: brightness(0) invert(1);
+    mix-blend-mode: difference;
+  }
+  #kumo-tip {
+    width: 5px;
+    height: 5px;
+    box-sizing: border-box;
+    border: 1px solid black;
+    background: white;
+    border-radius: 50%;
+  }
+  .spider-link #kumo-pointer { width: 31px; }
+  @media (prefers-reduced-motion: no-preference) {
+    #kumo-pointer { transition: width 120ms ease-out; }
+  }
+}
+@media (any-pointer:fine) and (any-hover:hover) and (forced-colors:none) {
+  html.spider-on:active-view-transition,html.spider-on:active-view-transition body * {
+    cursor:var(--kumo-native,auto)!important;
+  }
+  html:active-view-transition :is(#kumo-tip,#kumo-pointer){visibility:hidden}
+  html.spider-on body :is(input,textarea,select,iframe,[contenteditable]){cursor:auto!important}
+}

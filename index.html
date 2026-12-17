@@ -34,37 +34,6 @@
         .device :is(p, h2, figcaption) { margin-left: max(0px, calc(74px - var(--pad))); }
         footer { padding-left: var(--pad); padding-bottom: 82px; }
       }
-      #kumo-pointer, #kumo-tip { display: none; }
-      @media (any-pointer: fine) and (any-hover: hover) and (forced-colors: none) {
-        html.spider-on, .spider-on body, .spider-on body * { cursor: none !important; }
-        .spider-on #kumo-pointer, .spider-on #kumo-tip {
-          display: block;
-          position: fixed;
-          inset: 0 auto auto 0;
-          pointer-events: none;
-          user-select: none;
-          z-index: 2147483646;
-          translate: -50% -50%;
-        }
-        #kumo-pointer {
-          width: 26px;
-          height: auto;
-          filter: brightness(0) invert(1);
-          mix-blend-mode: difference;
-        }
-        #kumo-tip {
-          width: 5px;
-          height: 5px;
-          box-sizing: border-box;
-          border: 1px solid black;
-          background: white;
-          border-radius: 50%;
-        }
-        .spider-link #kumo-pointer { width: 31px; }
-        @media (prefers-reduced-motion: no-preference) {
-          #kumo-pointer { transition: width 120ms ease-out; }
-        }
-      }
     </style>
     <link rel="stylesheet" href="support.css?v=2">
 
@@ -275,36 +244,6 @@
       hero.addEventListener("pointercancel", centerHero);
       window.addEventListener("blur", centerHero);
       motion.addEventListener("change", centerHero);
-    </script>
-    <img id="kumo-pointer" src="assets/kumo.png" alt="" aria-hidden="true" />
-    <span id="kumo-tip" aria-hidden="true"></span>
-    <script>
-      (() => {
-        const root = document.documentElement;
-        const spider = document.getElementById('kumo-pointer');
-        const tip = document.getElementById('kumo-tip');
-        const enabled = matchMedia('(any-pointer: fine) and (any-hover: hover) and (forced-colors: none)');
-        const reset = () => root.classList.remove('spider-on', 'spider-link');
-        function track(event) {
-          if (!enabled.matches || event.pointerType !== 'mouse' || !spider.naturalWidth ||
-              event.clientX >= root.clientWidth ||
-              event.target.closest('iframe, input, textarea, select, [contenteditable]')) {
-            reset();
-            return;
-          }
-          const position = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)';
-          spider.style.transform = tip.style.transform = position;
-          root.classList.toggle('spider-link', !!event.target.closest('a, button, [role="button"]'));
-          root.classList.add('spider-on');
-        }
-        document.addEventListener('pointermove', track, { passive: true });
-        document.addEventListener('pointerover', track);
-        document.addEventListener('pointerout', e => { if (!e.relatedTarget) reset(); });
-        document.addEventListener('pointercancel', reset);
-        document.addEventListener('visibilitychange', reset);
-        window.addEventListener('blur', reset);
-        enabled.addEventListener('change', reset);
-      })();
     </script>
     <script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>
     <script>
