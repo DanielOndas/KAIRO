@@ -19,13 +19,26 @@ const presets={
   stealth:{title:'STEALTH',label:'Graphite Edition',color:'#242527',shell:'graphite',controls:'graphite',metal:'black',board:'black',screen:'amber',led:'red'},
   crystal:{title:'CRYSTAL',label:'Transparent Edition',color:'#c6d9db',shell:'clear',controls:'ivory',metal:'silver',board:'white',screen:'blue',led:'blue'}
 };
-const defaults={finish:'satin',preset:'ivory',...Object.fromEntries(Object.keys(finishes).map(k=>[k,presets.ivory[k]])),explode:0,showShell:true,spin:false,bg:'dark'};
-let state={...defaults};
+const partSpecs=[
+ ['front','Front enclosure',/Face.molding/i,[-9,40,0],true],
+ ['lens','Display lens',/Recessed.lens/i,[-5,62,0],true],
+ ['keys','Keycaps',/Keycaps/i,[25,52,-3],false],
+ ['display','Display module',/Display.carrier/i,[-11,25,0],false],
+ ['switches','Switch deck',/Switch.deck/i,[15,12,0],false],
+ ['board','Logic board',/Logic.board/i,[0,-5,0],false],
+ ['battery','Battery & harness',/Cell.and.harness/i,[0,-29,0],false],
+ ['rear','Rear enclosure',/Lower.tub/i,[0,-53,0],true],
+ ['frontFasteners','Front fasteners',/Face.fasteners/i,[0,68,0],true],
+ ['rearFasteners','Rear fasteners',/Base.fasteners/i,[0,-67,0],true]
+];
+const defaults={parts:{},finish:'satin',preset:'ivory',...Object.fromEntries(Object.keys(finishes).map(k=>[k,presets.ivory[k]])),explode:0,showShell:true,spin:false,bg:'dark'};
+let state={...defaults,parts:{}};
 const urlState=()=>{try{return JSON.parse(new URL(location.href).searchParams.get('design')||'null')}catch{return null}};
-function validate(v){const next={...defaults};if(!v||typeof v!=='object')return next;
+function validate(v){const next={...defaults,parts:{}};if(!v||typeof v!=='object')return next;
  for(const k of Object.keys(finishes)){if(Object.hasOwn(finishes[k].choices,v[k]))next[k]=v[k]}
  if(Object.hasOwn(presets,v.preset)||v.preset==='custom')next.preset=v.preset;
  if(Object.keys(finishes).some(k=>presets[next.preset]?.[k]!==next[k]))next.preset='custom';
+ for(const [id] of partSpecs){const a=v.parts?.[id];if(Array.isArray(a)&&a.length===3&&a.every(Number.isFinite))next.parts[id]=a.map(n=>Math.max(-5000,Math.min(5000,n)))}
  if(Number.isFinite(v.explode))next.explode=Math.max(0,Math.min(100,v.explode));
  if(['matte','satin','gloss'].includes(v.finish))next.finish=v.finish;
  if(typeof v.showShell==='boolean')next.showShell=v.showShell;
@@ -38,17 +51,101 @@ for(const [key,def] of Object.entries(finishes)){const section=document.createEl
 const finishSection=document.createElement('section');finishSection.className='group';finishSection.innerHTML='<h3>Surface finish</h3><div class="segmented" id="finishOptions"></div>';$('options').prepend(finishSection);for(const [id,label] of [['matte','Matte'],['satin','Satin'],['gloss','Gloss']]){const b=document.createElement('button');b.textContent=label;b.dataset.finish=id;b.onclick=()=>{state.finish=id;state.preset='custom';update()};$('finishOptions').append(b)}
 const notice=msg=>{$('notice').textContent=msg};
 let renderer,scene,camera,controls,model,layers=[],mats=new Set(),ready=false,lastExplode=0;
+let selected=null,drag=null,highlight=null;
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+const meshLayers=new Map();
+const highlightMaterial=new THREE.MeshBasicMaterial({color:0xffc96a,transparent:true,opacity:.32,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide});
+const hasOffsets=()=>Object.values(state.parts).some(a=>a.some(n=>Math.abs(n)>.01));
+function saveState(){try{localStorage.setItem('kairo-studio-v1',JSON.stringify(state))}catch{}}
+function updatePartUI(){
+ const active=state.explode>0||hasOffsets();
+ $('quickExplode').setAttribute('aria-pressed',String(active));$('quickExplode').textContent=active?'Assemble':'Explode';
+ $('partPicker').value=selected?.id||'';
+ $('returnPart').disabled=!selected||!state.parts[selected.id]?.some(n=>Math.abs(n)>.01);
+ $('returnAll').disabled=!hasOffsets();
+ $('partStatus').hidden=!selected;$('partStatus').textContent=selected?selected.label+' · Drag to move':'';
+}
+function updateTargets(){
+ for(const l of layers){
+  l.object.visible=state.showShell||!l.shell;
+  l.target.copy(l.original).addScaledVector(l.delta,state.explode/100);
+  if(state.parts[l.id])l.target.add(new THREE.Vector3(...state.parts[l.id]));
+ }
+ if(selected&&!selected.object.visible)selectPart(null);
+ for(const option of $('partPicker').options){if(option.value){const l=layers.find(l=>l.id===option.value);option.disabled=!!l&&!l.object.visible}}
+ updatePartUI();
+}
+function selectPart(layer){
+ if(highlight){highlight.removeFromParent();highlight=null}
+ selected=layer&&layer.object.visible?layer:null;
+ if(selected){
+  const root=selected.object;root.updateWorldMatrix(true,true);
+  const inverse=root.matrixWorld.clone().invert();highlight=new THREE.Group();
+  for(const [mesh,l] of meshLayers){if(l!==selected)continue;
+   const overlay=new THREE.Mesh(mesh.geometry,highlightMaterial);overlay.matrixAutoUpdate=false;overlay.matrix.multiplyMatrices(inverse,mesh.matrixWorld);overlay.renderOrder=10;highlight.add(overlay);
+  }
+  root.add(highlight);
+ }
+ updatePartUI();if(controls)controls.autoRotate=state.spin&&!reduce&&!selected;
+ if(renderer)renderer.domElement.style.cursor=selected?'grab':'';
+}
+function pointRay(e){const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera)}
+function pick(e){
+ pointRay(e);
+ const hits=raycaster.intersectObjects([...meshLayers.keys()].filter(m=>meshLayers.get(m).object.visible),false);
+ return hits.length?{layer:meshLayers.get(hits[0].object),point:hits[0].point}:null;
+}
+function finishDrag(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ const canvas=renderer.domElement;drag=null;controls.enabled=true;canvas.style.cursor=selected?'grab':'';
+ if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+ saveState();updatePartUI();
+}
+function initPartInteraction(){
+ const canvas=renderer.domElement;
+ canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||drag)return;
+  const hit=pick(e);
+  if(!hit){selectPart(null);return}
+  selectPart(hit.layer);
+  // A camera-facing plane through the picked surface makes the part follow the pointer.
+  const normal=camera.getWorldDirection(new THREE.Vector3());
+  const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,hit.point);
+  const parent=selected.object.parent;parent.updateWorldMatrix(true,false);
+  const start=parent.worldToLocal(hit.point.clone());
+  // Freeze this layer at its current position before moving it.
+  const initial=selected.object.position.clone();
+  drag={id:e.pointerId,layer:selected,plane,start,initial,parent};
+  controls.enabled=false;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';
+  e.preventDefault();e.stopImmediatePropagation();
+ },true);
+ canvas.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  pointRay(e);const hit=raycaster.ray.intersectPlane(drag.plane,new THREE.Vector3());if(!hit)return;
+  const pos=drag.initial.clone().add(drag.parent.worldToLocal(hit).sub(drag.start));
+  const l=drag.layer,base=l.original.clone().addScaledVector(l.delta,state.explode/100);
+  const offset=pos.clone().sub(base);state.parts[l.id]=offset.toArray();
+  l.target.copy(pos);l.object.position.copy(pos);updatePartUI();
+  e.preventDefault();e.stopImmediatePropagation();
+ },true);
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,finishDrag,true);
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)finishDrag({pointerId:drag.id});selectPart(null)}});
+ $('partPicker').onchange=()=>selectPart(layers.find(l=>l.id===$('partPicker').value)||null);
+ $('returnPart').onclick=()=>{if(selected){delete state.parts[selected.id];update()}};
+ $('returnAll').onclick=()=>{state.parts={};update()};
+ $('partPicker').disabled=false;
+}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function update(){
  const p=presets[state.preset];$('edition').textContent=p?.title||'CUSTOM';$('subtitle').textContent=p?.label||'Your configuration';
  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===state.preset)));
  document.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(state[b.dataset.key]===b.dataset.choice)));
  document.querySelectorAll('[data-finish]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.finish===state.finish)));
- $('quickExplode').setAttribute('aria-pressed',String(state.explode>0));$('quickExplode').textContent=state.explode>0?'Assemble':'Explode';
+ updatePartUI();
  document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bg===state.bg)));
  document.querySelector('.stage').classList.toggle('light',state.bg==='light');
  $('explode').value=state.explode;$('explodeValue').textContent=state.explode+'%';$('shell').checked=state.showShell;$('spin').checked=state.spin;
- try{localStorage.setItem('kairo-studio-v1',JSON.stringify(state))}catch{}
+ saveState();
  if(!ready)return;
  for(const m of mats){
   const n=m.name;
@@ -62,24 +159,24 @@ function update(){
   else if(/RGB • amber|Light pipe/.test(n)){m.color.set(finishes.led.choices[state.led][1]);m.emissive.set(finishes.led.choices[state.led][1]);m.emissiveIntensity=n.includes('RGB')?2:.55}
   m.needsUpdate=true;
  }
- for(const l of layers){l.object.visible=state.showShell||!l.shell; l.target.copy(l.original).addScaledVector(l.delta,state.explode/100)}
- controls.autoRotate=state.spin&&!reduce;if(lastExplode!==state.explode){camera.position.multiplyScalar((1+state.explode*.007)/(1+lastExplode*.007));lastExplode=state.explode;controls.update()}
+ updateTargets();
+ controls.autoRotate=state.spin&&!reduce&&!selected;if(lastExplode!==state.explode){camera.position.multiplyScalar((1+state.explode*.007)/(1+lastExplode*.007));lastExplode=state.explode;controls.update()}
 }
 $('explode').oninput=e=>{const was=state.explode;state.explode=Number(e.target.value);update();if(was===0&&state.explode>0)setView('hero')};
 $('shell').onchange=e=>{state.showShell=e.target.checked;update()};
 $('spin').onchange=e=>{state.spin=e.target.checked;update()};
 document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{state.bg=b.dataset.bg;update()});
-$('reset').onclick=()=>{state={...defaults};update();setView('hero');notice('Default design restored.')};
+$('reset').onclick=()=>{state={...defaults,parts:{}};selectPart(null);update();setView('hero');notice('Default design restored.')};
 $('resetView').onclick=()=>setView('hero');
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.stage').requestFullscreen()}catch{notice('Fullscreen is not supported on this device.')}};
 document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Exit expand':'Expand'});
-$('quickExplode').onclick=()=>{state.explode=state.explode>0?0:100;update();setView('hero')};
+$('quickExplode').onclick=()=>{if(state.explode>0||hasOffsets()){state.explode=0;state.parts={};selectPart(null)}else state.explode=100;update();setView('hero')};
 const views={hero:new THREE.Vector3(1.25,.84,2.35),front:new THREE.Vector3(0,0,2.65),rear:new THREE.Vector3(0,0,-2.65),top:new THREE.Vector3(0,2.65,.001)};
 function setView(id){if(!ready)return;camera.position.copy(id==='hero'&&state.explode?new THREE.Vector3(2.05,1.3,1.75):views[id]).multiplyScalar(1+state.explode*.007);controls.target.set(0,0,0);controls.update();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)))}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 function download(blob,name){const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('import').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>32768)throw Error('Configuration too large');const v=JSON.parse(await file.text());if(v.version!==1)throw Error('Unsupported configuration');state=validate(v);update();setView('hero');notice('Configuration imported.')}catch{notice('Could not import this configuration. Choose a KAIRO STUDIO JSON file.')}finally{e.target.value=''}};
+$('importFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>32768)throw Error('Configuration too large');const v=JSON.parse(await file.text());if(v.version!==1)throw Error('Unsupported configuration');state=validate(v);selectPart(null);update();setView('hero');notice('Configuration imported.')}catch{notice('Could not import this configuration. Choose a KAIRO STUDIO JSON file.')}finally{e.target.value=''}};
 $('download').onclick=()=>download(new Blob([JSON.stringify({version:1,...state},null,2)],{type:'application/json'}),'KAIRO-STUDIO.json');
 $('share').onclick=async()=>{const u=new URL(location.href);u.searchParams.set('design',JSON.stringify(state));try{await navigator.clipboard.writeText(u.href);notice('Configuration link copied.')}catch{prompt('Copy this configuration link:',u.href)}};
 $('snapshot').onclick=()=>{if(!ready)return;renderer.setClearColor(state.bg==='light'?0xd3cfc3:0x202221,1);renderer.render(scene,camera);renderer.domElement.toBlob(blob=>{if(blob)download(blob,'KAIRO-'+state.preset.toUpperCase()+'.png');else notice('Image export unavailable.')});renderer.setClearColor(0,0)};
@@ -105,12 +202,17 @@ async function init(){
   // glTF maps Blender's front normal onto +Y. Rotate it to face +Z for orbit controls.
   model=new THREE.Group();model.add(base);base.rotation.x=Math.PI/2;model.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(base),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());const scale=1.65/size.x;model.scale.setScalar(scale);base.position.copy(center).multiplyScalar(-1);scene.add(model);
-  const specs=[[/Face.molding/i,[-9,40,0],true],[/Recessed.lens/i,[-5,62,0],true],[/Keycaps/i,[25,52,-3],false],[/Display.carrier/i,[-11,25,0],false],[/Switch.deck/i,[15,12,0],false],[/Logic.board/i,[0,-5,0],false],[/Cell.and.harness/i,[0,-29,0],false],[/Lower.tub/i,[0,-53,0],true],[/Face.fasteners/i,[0,68,0],true],[/Base.fasteners/i,[0,-67,0],true]];
-  for(const [regex,delta,shell] of specs){const object=master.children.find(o=>regex.test(o.name));if(object){batch(object);layers.push({object,original:object.position.clone(),target:object.position.clone(),delta:new THREE.Vector3(...delta),shell})}}
+  for(const [id,label,regex,delta,shell] of partSpecs){
+   const object=master.children.find(o=>regex.test(o.name));if(!object)continue;
+   batch(object);const l={id,label,object,original:object.position.clone(),target:object.position.clone(),delta:new THREE.Vector3(...delta),shell};
+   layers.push(l);object.traverse(m=>{if(m.isMesh&&m.geometry.attributes.position?.count)meshLayers.set(m,l)});
+   const option=document.createElement('option');option.value=id;option.textContent=label;$('partPicker').append(option);
+  }
+  initPartInteraction();
   base.traverse(o=>{if(o.isMesh){for(const m of [].concat(o.material))mats.add(m)}});
   ready=true;$('fallback').hidden=true;$('loading').hidden=true;for(const id of ['snapshot','share','download'])$(id).disabled=false;
   update();setView('hero');document.documentElement.dataset.studioReady='true';
-  renderer.setAnimationLoop(()=>{for(const l of layers){if(reduce)l.object.position.copy(l.target);else l.object.position.lerp(l.target,.13)}controls.update();renderer.render(scene,camera)});
+  renderer.setAnimationLoop(()=>{for(const l of layers){if(drag?.layer===l||reduce)l.object.position.copy(l.target);else l.object.position.lerp(l.target,.13)}controls.update();renderer.render(scene,camera)});
  }catch(e){console.error(e);$('loading').textContent='3D preview unavailable. Original concept shown.';renderer?.domElement.remove();notice('The 3D model requires a WebGL-capable browser.');document.documentElement.dataset.studioReady='error'}
 }
 update();init();

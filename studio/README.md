@@ -18,3 +18,8 @@ Run it from the studio directory in the sibling website worktree.
 
 ## Test
 With the local preview running and Playwright installed, run `node tests/smoke.cjs`. Optionally set `PLAYWRIGHT_MODULE` to an existing Playwright module path and `CHROME_PATH` to an installed Chrome executable. The smoke test checks model readiness, preset/configuration sharing, import, narrow viewport and homepage navigation. The initial local Chrome review also exercised PNG/JSON downloads, reset and browser persistence.
+
+## Manual assembly interaction
+Click a visible assembly to tint it gold, then drag it freely in the current camera plane. Rotate from empty space or use a camera preset to move parts along a different plane. The Assembly selector also selects occluded layers, and Return selected / Return all parts restore manual offsets. Assemble restores both the exploded view and manual offsets. Individual fasteners, buttons, and circuit components are grouped by their exported assembly layer. Offsets are included in saved designs and shared configuration links.
+
+To test direct part selection, dragging, persistence, return, and Escape deselection, run `node tests/parts.cjs` with the same environment variables as the smoke test.
