@@ -15,11 +15,11 @@
         src: url(assets/manrope.woff2);
       }
     </style>
-  </head>
-  <body>
+  <link rel="stylesheet" href="assets/navigation.css"><script defer src="assets/navigation.js"></script><link rel="stylesheet" href="assets/blueprint/page.css"></head>
+  <body class="lab-page"><header class="kairo-header"><a class="kairo-home" href="index.html" aria-label="KAIRO home"><img src="assets/kumo.png" alt=""></a><nav class="kairo-nav" aria-label="Main navigation"><span class="glass-pill" aria-hidden="true"></span><a href="index.html">HOME PAGE</a><a href="support.html">SUPPORT</a><a href="blueprint.html" aria-current="page">LAB</a><a href="studio/">STUDIO</a></nav></header>
     <main>
       <section
-        id="blueprint"
+        id="blueprint" data-standalone="true"
         aria-label="KAIRO Minus interactive assembly drawing"
       >
         <noscript
@@ -29,8 +29,8 @@
             style="width: 100%"
         /></noscript>
       </section>
-    </main>
-    <script src="assets/blueprint/geometry.js"></script>
+    <div class="lab-end"><a href="index.html">← Back to the home page</a><a href="info.html">Technical specifications ↗</a></div></main>
+    <div class="lab-entry" aria-hidden="true" hidden><div class="lab-entry-card"><img src="assets/kumo.png" alt=""><small>カイロ / LAB 002</small><strong>Entering the lab</strong><div class="lab-entry-progress"><i></i></div></div></div><script src="assets/blueprint/geometry.js"></script>
     <script src="assets/blueprint/sheet.js"></script>
-  </body>
+  <script defer src="assets/blueprint/page.js"></script></body>
 </html>

@@ -551,17 +551,19 @@
     paint(0, entry);
     schedule();
   }
-  if (lab) {
-    $(".skip-drawing").remove();
+  if (lab || root.dataset.standalone) {
+    $(".skip-drawing")?.remove();
     $(".brandmark").innerHTML =
       '<button class="scout" aria-label="Let Kumo inspect a component"><img src="assets/kumo.png" alt=""></button>KAIRO / Lab';
     $(".serial").innerHTML =
-      '<a href="KAIRO-Sheet.svg" download="KAIRO-Sheet.svg">A3 SVG ↓</a><button type="button" class="leave">Exit　×</button>';
-    lab.addEventListener("enterlab", init);
-    lab.addEventListener("leavelab", () => {
-      halt();
-      entry = 1;
-    });
+      '<a href="KAIRO-Sheet.svg" download="KAIRO-Sheet.svg">A3 SVG ↓</a>' + (lab ? '<button type="button" class="leave">Exit　×</button>' : '');
+    if (lab) {
+      lab.addEventListener("enterlab", init);
+      lab.addEventListener("leavelab", () => {
+        halt();
+        entry = 1;
+      });
+    }
     $(".scout").onclick = () => {
       const i = Math.floor(Math.random() * parts.length);
       halt();

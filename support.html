@@ -1,10 +1,37 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0;url=./#support">
-  <title>Support KAIRO</title>
-</head>
-<body><a href="./#support">Support KAIRO</a></body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101112"><title>Support KAIRO</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="support.css"><script defer src="funding.js"></script><link rel="stylesheet" href="assets/navigation.css"><script defer src="assets/navigation.js"></script></head>
+<body class="support-route"><header class="kairo-header"><a class="kairo-home" href="index.html" aria-label="KAIRO home"><img src="assets/kumo.png" alt=""></a><nav class="kairo-nav" aria-label="Main navigation"><span class="glass-pill" aria-hidden="true"></span><a href="index.html">HOME PAGE</a><a href="support.html" aria-current="page">SUPPORT</a><a href="blueprint.html">LAB</a><a href="studio/">STUDIO</a></nav></header><main>      <section id="support" class="support-page" aria-labelledby="support-title">
+        <div class="support-main">
+          <section class="support-intro" aria-labelledby="support-title">
+            <img class="support-emblem" src="assets/kumo.png" width="88" alt="">
+            <h2 id="support-title">Help build<br>KAIRO<span>.</span></h2>
+            <p>KAIRO Minus is an independent hardware project. Every contribution helps us turn the concept into a working prototype.</p>
+            <a class="support-donate" id="support-donate" href="https://ko-fi.com/kairodevice" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 32 32" width="32" height="32" fill="none" aria-hidden="true"><path d="M4 8h20v11a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8V8Zm20 2h2a5 5 0 0 1 0 10h-2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 20s-6-3.8-6-6.5a3 3 0 0 1 6-1 3 3 0 0 1 6 1C20 16.2 14 20 14 20Z" fill="#d5b989"/></svg>
+              <span>Support me on Ko-fi</span><span class="support-arrow" aria-hidden="true">↗</span>
+            </a>
+          </section>
+          <section class="funding" aria-labelledby="funding-title">
+            <div class="funding-top"><h2 id="funding-title">Funding tracker</h2><span class="funding-tag">Prototype goal · USD</span></div>
+            <div id="funding-values" hidden>
+              <div class="funding-amounts"><div><strong id="funding-total"></strong><span> support received</span></div><div class="funding-goal">of <strong id="funding-goal"></strong> goal</div></div>
+              <div class="funding-track" role="progressbar" aria-label="Prototype funding progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="funding-fill"></div></div>
+              <div class="funding-details"><span id="funding-percent"></span><span id="funding-remaining"></span></div>
+            </div>
+            <p id="funding-unavailable">Funding figures are currently unavailable.</p>
+            <p class="funding-note">Totals include the estimated value of donated equipment as well as monetary contributions. Updated manually.</p>
+          </section>
+          <section class="support-purpose" aria-labelledby="purpose-title">
+            <h2 id="purpose-title">What your support helps fund</h2>
+            <div class="support-purpose-grid">
+              <div><h3>Hardware</h3><p>Components, development boards and prototype materials.</p></div>
+              <div><h3>Development</h3><p>Assembly, testing and improvements to the first prototype.</p></div>
+              <div><h3>Design</h3><p>Enclosure iterations and bringing the physical design to life.</p></div>
+            </div>
+          </section>
+        </div>
+      </section></main>    <dialog id="donate-dialog" class="donate-dialog" aria-label="Support KAIRO on Ko-fi">
+      <div class="donate-dialog-head"><strong>Support KAIRO</strong><button type="button" id="close-donate" aria-label="Close donation window">×</button></div>
+      <iframe id="donate-frame" title="Ko-fi donation form" width="100%" height="540"></iframe>
+      <a class="donate-fallback" href="https://ko-fi.com/kairodevice" target="_blank" rel="noopener noreferrer">Open Ko-fi in a new tab ↗</a>
+    </dialog><footer><a class="brand" href="index.html"><img src="assets/kumo.png" alt="" width="48">カイロ</a><div class="project-links"><a href="https://www.instagram.com/kairo_device/">Instagram</a><a href="https://github.com/DanielOndas/KAIRO">GitHub</a></div><a href="index.html">Back to home ↑</a></footer></body></html>
