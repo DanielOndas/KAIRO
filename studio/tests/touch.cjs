@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+(async()=>{
+ const browser=await chromium.launch({...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH}:{}),headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:8765/studio/');
+ await page.waitForFunction(()=>document.documentElement.dataset.studioReady==='true');
+ await page.locator('[data-view="front"]').tap();await page.waitForTimeout(300);
+ const box=await page.locator('#viewport canvas').boundingBox(),x=box.x+box.width*.64,y=box.y+box.height*.52;
+ const cdp=await page.context().newCDPSession(page);
+ const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y,id])=>({x,y,id}))});
+ const offsets=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kairo-studio-v1')).parts);
+ await touch('touchStart',[[x,y,1]]);await touch('touchMove',[[x+45,y+25,1]]);await touch('touchEnd',[]);assert.deepEqual(await offsets(),{});
+ await page.locator('[data-view="front"]').tap();await page.waitForTimeout(400);
+ await touch('touchStart',[[x,y,1]]);await touch('touchStart',[[x,y,1],[x-75,y,2]]);await page.waitForTimeout(650);await touch('touchMove',[[x+20,y,1],[x-100,y,2]]);await touch('touchEnd',[]);assert.deepEqual(await offsets(),{});
+ await page.locator('[data-view="front"]').tap();await page.waitForTimeout(400);
+ await touch('touchStart',[[x,y,1]]);await page.waitForTimeout(700);assert.match(await page.locator('#partStatus').innerText(),/Release to place/);await touch('touchMove',[[x+60,y-45,1]]);await touch('touchEnd',[]);assert.ok(Object.keys(await offsets()).length);
+ assert.deepEqual(errors,[]);console.log('TOUCH SWIPE, PINCH, HOLD TEST PASSED');
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

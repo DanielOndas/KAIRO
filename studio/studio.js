@@ -51,7 +51,7 @@ for(const [key,def] of Object.entries(finishes)){const section=document.createEl
 const finishSection=document.createElement('section');finishSection.className='group';finishSection.innerHTML='<h3>Surface finish</h3><div class="segmented" id="finishOptions"></div>';$('options').prepend(finishSection);for(const [id,label] of [['matte','Matte'],['satin','Satin'],['gloss','Gloss']]){const b=document.createElement('button');b.textContent=label;b.dataset.finish=id;b.onclick=()=>{state.finish=id;state.preset='custom';update()};$('finishOptions').append(b)}
 const notice=msg=>{$('notice').textContent=msg};
 let renderer,scene,camera,controls,model,layers=[],mats=new Set(),ready=false,lastExplode=0;
-let selected=null,drag=null,highlight=null;
+let selected=null,drag=null,highlight=null,pending=null;
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const meshLayers=new Map();
 const highlightMaterial=new THREE.MeshBasicMaterial({color:0xffc96a,transparent:true,opacity:.32,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide});
@@ -63,7 +63,7 @@ function updatePartUI(){
  $('partPicker').value=selected?.id||'';
  $('returnPart').disabled=!selected||!state.parts[selected.id]?.some(n=>Math.abs(n)>.01);
  $('returnAll').disabled=!hasOffsets();
- $('partStatus').hidden=!selected;$('partStatus').textContent=selected?selected.label+' · Drag to move':'';
+ $('partStatus').hidden=!selected;$('partStatus').textContent=selected?selected.label+(drag?' · Release to place':' · Hold, then drag'):'';
 }
 function updateTargets(){
  for(const l of layers){
@@ -86,7 +86,7 @@ function selectPart(layer){
   }
   root.add(highlight);
  }
- updatePartUI();if(controls)controls.autoRotate=state.spin&&!reduce&&!selected;
+ updatePartUI();if(controls)controls.autoRotate=state.spin&&!reduce&&!selected&&!pending&&!drag;
  if(renderer)renderer.domElement.style.cursor=selected?'grab':'';
 }
 function pointRay(e){const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera)}
@@ -95,41 +95,75 @@ function pick(e){
  const hits=raycaster.intersectObjects([...meshLayers.keys()].filter(m=>meshLayers.get(m).object.visible),false);
  return hits.length?{layer:meshLayers.get(hits[0].object),point:hits[0].point}:null;
 }
+// Distinguish an orbit gesture from an intentional part grab. OrbitControls gets
+// the original pointerdown, so ordinary drags and multi-touch remain native.
+const HOLD_MS=450, TOUCH_HOLD_MS=550, MOUSE_SLOP=7, TOUCH_SLOP=11;
+function cancelPending(){
+ if(!pending)return;
+ clearTimeout(pending.timer);pending=null;
+ $('holdIndicator').hidden=true;
+ controls.autoRotate=state.spin&&!reduce&&!selected&&!drag;
+}
 function finishDrag(e){
  if(!drag||e.pointerId!==drag.id)return;
- const canvas=renderer.domElement;drag=null;controls.enabled=true;canvas.style.cursor=selected?'grab':'';
- if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+ const canvas=renderer.domElement;drag=null;controls.enabled=true;
+ canvas.style.cursor='grab';
+ // OrbitControls owns pointer capture; its pointerup handler releases it.
  saveState();updatePartUI();
+}
+function beginGrab(){
+ if(!pending)return;
+ const p=pending;cancelPending();
+ // Raycast at the most recent position, after any camera damping.
+ const hit=pick(p);
+ if(!hit)return;
+ selectPart(hit.layer);
+ const normal=camera.getWorldDirection(new THREE.Vector3());
+ const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,hit.point);
+ const parent=selected.object.parent;parent.updateWorldMatrix(true,false);
+ const start=parent.worldToLocal(hit.point.clone());
+ drag={id:p.id,layer:selected,plane,start,initial:selected.object.position.clone(),parent};
+ controls.enabled=false;controls.autoRotate=false;renderer.domElement.style.cursor='grabbing';updatePartUI();
 }
 function initPartInteraction(){
  const canvas=renderer.domElement;
  canvas.addEventListener('pointerdown',e=>{
-  if(e.button!==0||!e.isPrimary||drag)return;
-  const hit=pick(e);
-  if(!hit){selectPart(null);return}
-  selectPart(hit.layer);
-  // A camera-facing plane through the picked surface makes the part follow the pointer.
-  const normal=camera.getWorldDirection(new THREE.Vector3());
-  const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,hit.point);
-  const parent=selected.object.parent;parent.updateWorldMatrix(true,false);
-  const start=parent.worldToLocal(hit.point.clone());
-  // Freeze this layer at its current position before moving it.
-  const initial=selected.object.position.clone();
-  drag={id:e.pointerId,layer:selected,plane,start,initial,parent};
-  controls.enabled=false;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';
-  e.preventDefault();e.stopImmediatePropagation();
+  // A second finger or other mouse button switches back to camera controls.
+  if(!e.isPrimary||e.button!==0){cancelPending();if(drag)finishDrag({pointerId:drag.id});return}
+  cancelPending();
+  if(drag||!pick(e)){selectPart(null);return}
+  const touch=e.pointerType==='touch',hold=touch?TOUCH_HOLD_MS:HOLD_MS;
+  pending={id:e.pointerId,x:e.clientX,y:e.clientY,clientX:e.clientX,clientY:e.clientY,slop:touch?TOUCH_SLOP:MOUSE_SLOP,timer:setTimeout(beginGrab,hold)};
+  controls.autoRotate=false;
+  const r=canvas.getBoundingClientRect(),indicator=$('holdIndicator');
+  indicator.style.left=(e.clientX-r.left)+'px';indicator.style.top=(e.clientY-r.top)+'px';
+  indicator.style.setProperty('--hold-duration',hold+'ms');indicator.hidden=false;
+  // Do not block pointerdown: OrbitControls is ready if the user moves quickly.
  },true);
  canvas.addEventListener('pointermove',e=>{
+  if(pending&&e.pointerId===pending.id){
+   pending.clientX=e.clientX;pending.clientY=e.clientY;
+   if(Math.hypot(e.clientX-pending.x,e.clientY-pending.y)>pending.slop){
+    cancelPending();selectPart(null);return; // same event starts normal rotation
+   }
+   e.stopImmediatePropagation();return; // ignore tiny movement during the hold
+  }
   if(!drag||e.pointerId!==drag.id)return;
   pointRay(e);const hit=raycaster.ray.intersectPlane(drag.plane,new THREE.Vector3());if(!hit)return;
   const pos=drag.initial.clone().add(drag.parent.worldToLocal(hit).sub(drag.start));
   const l=drag.layer,base=l.original.clone().addScaledVector(l.delta,state.explode/100);
-  const offset=pos.clone().sub(base);state.parts[l.id]=offset.toArray();
+  const offset=pos.clone().sub(base);if(offset.lengthSq()>1e-8)state.parts[l.id]=offset.toArray();else delete state.parts[l.id];
   l.target.copy(pos);l.object.position.copy(pos);updatePartUI();
   e.preventDefault();e.stopImmediatePropagation();
  },true);
- for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,finishDrag,true);
- window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)finishDrag({pointerId:drag.id});selectPart(null)}});
+ canvas.addEventListener('pointerup',e=>{
+  if(pending&&e.pointerId===pending.id){const hit=pick(e);cancelPending();selectPart(hit?.layer||null)}
+  finishDrag(e);
+ },true);
+ for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(pending?.id===e.pointerId)cancelPending();finishDrag(e)},true);
+ canvas.addEventListener('wheel',()=>{cancelPending();if(drag)finishDrag({pointerId:drag.id})},{capture:true,passive:true});
+ window.addEventListener('blur',()=>{cancelPending();if(drag)finishDrag({pointerId:drag.id})});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'){cancelPending();if(drag)finishDrag({pointerId:drag.id});selectPart(null)}});
  $('partPicker').onchange=()=>selectPart(layers.find(l=>l.id===$('partPicker').value)||null);
  $('returnPart').onclick=()=>{if(selected){delete state.parts[selected.id];update()}};
  $('returnAll').onclick=()=>{state.parts={};update()};
@@ -160,7 +194,7 @@ function update(){
   m.needsUpdate=true;
  }
  updateTargets();
- controls.autoRotate=state.spin&&!reduce&&!selected;if(lastExplode!==state.explode){camera.position.multiplyScalar((1+state.explode*.007)/(1+lastExplode*.007));lastExplode=state.explode;controls.update()}
+ controls.autoRotate=state.spin&&!reduce&&!selected&&!pending&&!drag;if(lastExplode!==state.explode){camera.position.multiplyScalar((1+state.explode*.007)/(1+lastExplode*.007));lastExplode=state.explode;controls.update()}
 }
 $('explode').oninput=e=>{const was=state.explode;state.explode=Number(e.target.value);update();if(was===0&&state.explode>0)setView('hero')};
 $('shell').onchange=e=>{state.showShell=e.target.checked;update()};
@@ -212,7 +246,7 @@ async function init(){
   base.traverse(o=>{if(o.isMesh){for(const m of [].concat(o.material))mats.add(m)}});
   ready=true;$('fallback').hidden=true;$('loading').hidden=true;for(const id of ['snapshot','share','download'])$(id).disabled=false;
   update();setView('hero');document.documentElement.dataset.studioReady='true';
-  renderer.setAnimationLoop(()=>{for(const l of layers){if(drag?.layer===l||reduce)l.object.position.copy(l.target);else l.object.position.lerp(l.target,.13)}controls.update();renderer.render(scene,camera)});
+  renderer.setAnimationLoop(()=>{for(const l of layers){if(drag?.layer===l||reduce)l.object.position.copy(l.target);else l.object.position.lerp(l.target,.13)}if(!drag)controls.update();renderer.render(scene,camera)});
  }catch(e){console.error(e);$('loading').textContent='3D preview unavailable. Original concept shown.';renderer?.domElement.remove();notice('The 3D model requires a WebGL-capable browser.');document.documentElement.dataset.studioReady='error'}
 }
 update();init();
