@@ -50,16 +50,3 @@ body.support-route main{padding-top:var(--kairo-nav-offset);background:#101112;m
   @view-transition { navigation:none; }
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation-duration:0s!important }
 }
-
-/* Use the native CSS image cursor throughout the site. Unlike a DOM overlay it
-   follows the pointer even while the document is changing or animating. */
-@media (any-pointer:fine) and (any-hover:hover) and (forced-colors:none) {
-  :root { --kumo-cursor:url("kumo-cursor.png") 16 16, auto; }
-  :root, :root * { cursor:var(--kumo-cursor)!important; }
-  :root ::before, :root ::after, :root ::backdrop { cursor:var(--kumo-cursor)!important; }
-  :root::view-transition { cursor:var(--kumo-cursor)!important; }
-  :root::view-transition-group(*) { cursor:var(--kumo-cursor)!important; }
-  :root::view-transition-image-pair(*) { cursor:var(--kumo-cursor)!important; }
-  :root::view-transition-old(*) { cursor:var(--kumo-cursor)!important; }
-  :root::view-transition-new(*) { cursor:var(--kumo-cursor)!important; }
-}
