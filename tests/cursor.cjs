@@ -7,27 +7,34 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('https://**',r=>r.abort());
  await p.goto('http://127.0.0.1:8765/');
- async function check(){
-  await p.waitForTimeout(750);
-  assert.equal(await p.locator('#kumo-pointer').count(),1);
-  assert.ok(await p.locator('#kumo-pointer').isVisible(),p.url());
-  assert.ok(await p.locator('#kumo-pointer').evaluate(el=>el.naturalWidth>0));
-  console.log('visible',p.url());
+ const loaded=await p.evaluate(async()=>{
+  const img=new Image();img.src='assets/kumo-cursor.png';await img.decode();
+  return [img.naturalWidth,img.naturalHeight];
+ });
+ assert.deepEqual(loaded,[32,32]);
+ async function check(selector='html'){
+  const cursor=await p.locator(selector).first().evaluate(el=>getComputedStyle(el).cursor);
+  assert.match(cursor,/kumo-cursor\.png.*16 16/,p.url()+' '+selector);
  }
- await p.mouse.move(400,200);await check();
+ await check();
  for(const i of [1,2,3,0]){
-  await p.locator('.kairo-nav a').nth(i).click();
-  await check();
-  await p.mouse.move(350,320);await check();
+  const tab=p.locator('.kairo-nav a').nth(i);
+  await tab.hover();await check('.kairo-nav a');
+  await p.mouse.down();await check('.kairo-nav a');await p.mouse.up();
+  await p.waitForTimeout(700);
+  await check();await check('.kairo-nav a');
+  const fail=await p.locator('a,button,input,select,textarea,canvas').evaluateAll(elements=>elements.filter(el=>!getComputedStyle(el).cursor.includes('kumo-cursor.png')).map(el=>el.outerHTML.slice(0,120)));
+  assert.deepEqual(fail,[]);
+  console.log('Kumo cursor on every control:',p.url());
   if(i===3){
    await p.waitForFunction(()=>document.documentElement.dataset.studioReady==='true');
-   await p.locator('#fullscreen').click();await p.mouse.move(460,380);await check();
+   await p.locator('#fullscreen').click();await check('#viewport canvas');await check('#fullscreen');
    await p.evaluate(()=>document.exitFullscreen());
   }
  }
- await p.locator('#EMAIL').hover();
- assert.equal(await p.locator('#kumo-pointer').isVisible(),false);
- await p.goto('http://127.0.0.1:8765/info.html');await p.mouse.move(500,340);await check();
+ await p.locator('#EMAIL').hover();await check('#EMAIL');
+ await p.locator('#EMAIL').click();await check('#EMAIL');
+ await p.goto('http://127.0.0.1:8765/info.html');await check();
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
