@@ -17,7 +17,36 @@ body.support-route main{padding-top:var(--kairo-nav-offset);background:#101112;m
 @media(max-width:355px){.kairo-header .kairo-home{width:29px}.kairo-header .kairo-home img{width:22px}.kairo-header nav.kairo-nav a{padding:0 8px!important;font-size:9px!important}}
 @media(prefers-reduced-motion:reduce){.kairo-header::before,.kairo-header .kairo-home,.kairo-header nav.kairo-nav a,.kairo-nav .glass-pill{transition:none!important}}
 @media(forced-colors:active){.kairo-header{background:Canvas;border:1px solid CanvasText;color:CanvasText}.kairo-nav .glass-pill{border:2px solid Highlight;background:Canvas}.kairo-header nav.kairo-nav a{color:CanvasText}.kairo-header nav.kairo-nav a[aria-current="page"]{color:Highlight}}
-body>main{animation:kairoPageIn .28s ease-out both}
-@keyframes kairoPageIn{from{opacity:.5}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){body>main{animation:none}}
 @media(min-width:701px){body.support-route .support-intro{padding:42px 0 42px}body.support-route .support-emblem{width:53px;margin-bottom:16px}body.support-route .support-intro h2{font-size:clamp(54px,7vw,80px)}body.support-route .support-intro p{margin:18px auto 22px}body.support-route .support-donate{min-height:64px;padding-block:14px}}
+
+/* The glass shell stays fixed. The lens travels independently of the page. */
+@view-transition { navigation: auto; }
+:root { --enter-x: min(8vw,110px); --exit-x: max(-5vw,-76px); }
+:root[data-travel="back"] { --enter-x: max(-8vw,-110px); --exit-x: min(5vw,76px); }
+.kairo-header { view-transition-name: kairo-bar; }
+.kairo-header .glass-pill { view-transition-name: kairo-lens; }
+::view-transition { background:#131516; }
+::view-transition-group(root) { animation-duration: .54s; }
+::view-transition-old(root) { animation: depart .37s cubic-bezier(.36,0,.32,1) both; }
+::view-transition-new(root) { animation: arrive .54s cubic-bezier(.18,.79,.18,1) both; }
+::view-transition-old(root),::view-transition-new(root) { mix-blend-mode:normal; }
+::view-transition-group(kairo-bar) { z-index:5; animation-duration:.48s; }
+::view-transition-group(kairo-lens) { z-index:6; animation-duration:.5s; animation-timing-function:cubic-bezier(.2,.86,.24,1.12); }
+::view-transition-image-pair(kairo-lens) { animation: flexLens .5s ease both; }
+@keyframes flexLens { 40% { transform:scale(1.13,.91) } 75% { transform:scale(.97,1.035) } }
+@keyframes depart {
+  from { opacity:1; transform:none }
+  to { opacity:0; transform:translateX(var(--exit-x)) scale(.965); filter:blur(4px) }
+}
+@keyframes arrive {
+  from { opacity:0; transform:translateX(var(--enter-x)) scale(.975); filter:blur(5px) }
+  65% { opacity:1; filter:blur(0) }
+  to { opacity:1; transform:none; filter:none }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .soft-arrival body>main { animation:arrive .44s cubic-bezier(.18,.79,.18,1) backwards }
+}
+@media(prefers-reduced-motion:reduce) {
+  @view-transition { navigation:none; }
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation-duration:0s!important }
+}
