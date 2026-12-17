@@ -140,6 +140,11 @@ h1 {
   letter-spacing: -0.044em;
   line-height: 1;
 }
+.hero h1,
+.hero h1 * {
+  -webkit-user-select: none;
+  user-select: none;
+}
 h1 svg {
   width: 100%;
   overflow: visible;
