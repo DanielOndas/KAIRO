@@ -28,6 +28,25 @@
     <link rel="stylesheet" href="style.css?v=hero-noselect-1" />
     <link rel="stylesheet" href="assets/blueprint/sheet.css">
     <style>
+      /* Fade the artwork itself, leaving the foreground copy fully opaque. */
+      main { --join-tone: #101112; }
+      .hero { background: var(--join-tone); }
+      .hero::before, .hero::after { content: none; }
+      .hero-art {
+        position: absolute;
+        inset: 0;
+        isolation: isolate;
+        background: #151617;
+        mask-image: linear-gradient(to bottom, #000 65%, #000 70%, #000e 76%, #0009 84%, #0003 93%, transparent 100%);
+      }
+      .hero-art::before {
+        content: "";
+        position: absolute;
+        inset: -12%;
+        background: url(assets/studio.webp) center/100% 100% no-repeat;
+        opacity: .5;
+        filter: blur(4vw);
+      }
       .hero .intro { bottom: max(84px, 5.7svh); }
       footer { padding-left: max(226px, var(--pad)); padding-block: 17px; }
       @media (max-width: 900px) {
@@ -39,7 +58,7 @@
 
   <style>@media(max-width:480px){.hero nav{gap:10px;font-size:12px}.hero .brand{gap:6px}}</style>
     <style>
-      #waitlist {background:radial-gradient(ellipse closest-side at 50% 50%,#161819,#101112);padding:clamp(62px,9vw,140px) 5%;text-align:center;color:var(--paper)}
+      #waitlist {background:radial-gradient(ellipse closest-side at 50% 50%,#161819,var(--join-tone));padding:clamp(62px,9vw,140px) 5%;text-align:center;color:var(--paper)}
       #waitlist h2 {position:static;transform:none;width:auto;height:auto;font:750 clamp(36px,6vw,82px)/1.07 Manrope,sans-serif;letter-spacing:-.06em}
       #wait-title span,#waitlist a {color:#d5b989}
       #waitlist a {text-decoration:underline}
@@ -67,46 +86,47 @@
     <a class="skip" href="#waitlist">Skip to waitlist</a>
     <main>
       <section class="hero" aria-label="KAIRO Minus">
-
-        <div class="studio" aria-hidden="true">
-          <img
-            class="surface"
-            src="assets/minus.webp"
-            srcset="assets/minus-small.webp 1440w, assets/minus.webp 2560w"
-            sizes="(max-width: 700px) 125vw, 88vw"
-            fetchpriority="high"
-            width="2560"
-            height="1440"
-            alt=""
-          />
-        </div>
-        <h1>
-          <span class="sr">KAIRO Minus</span>
-          <svg aria-hidden="true" viewBox="0 0 1200 250" preserveAspectRatio="none" fill="currentColor">
-            <text
-              x="-19"
-              dx="0 29 0 0 10"
-              y="239"
-              font-size="319"
-              textLength="1046"
-              lengthAdjust="spacingAndGlyphs"
-            >
-              KAIRO
-            </text>
-            <path d="M1062 104h138v53h-138z" />
-          </svg>
-        </h1>
-        <div class="studio foreground">
-          <img
-            class="product"
-            src="assets/minus.webp"
-            srcset="assets/minus-small.webp 1440w, assets/minus.webp 2560w"
-            sizes="(max-width: 700px) 125vw, 88vw"
-            fetchpriority="high"
-            width="2560"
-            height="1440"
-            alt="Concept render of KAIRO Minus showing its clear shell, Kumo on the display and physical buttons."
-          />
+        <div class="hero-art">
+          <div class="studio" aria-hidden="true">
+            <img
+              class="surface"
+              src="assets/minus.webp"
+              srcset="assets/minus-small.webp 1440w, assets/minus.webp 2560w"
+              sizes="(max-width: 700px) 125vw, 88vw"
+              fetchpriority="high"
+              width="2560"
+              height="1440"
+              alt=""
+            />
+          </div>
+          <h1>
+            <span class="sr">KAIRO Minus</span>
+            <svg aria-hidden="true" viewBox="0 0 1200 250" preserveAspectRatio="none" fill="currentColor">
+              <text
+                x="-19"
+                dx="0 29 0 0 10"
+                y="239"
+                font-size="319"
+                textLength="1046"
+                lengthAdjust="spacingAndGlyphs"
+              >
+                KAIRO
+              </text>
+              <path d="M1062 104h138v53h-138z" />
+            </svg>
+          </h1>
+          <div class="studio foreground">
+            <img
+              class="product"
+              src="assets/minus.webp"
+              srcset="assets/minus-small.webp 1440w, assets/minus.webp 2560w"
+              sizes="(max-width: 700px) 125vw, 88vw"
+              fetchpriority="high"
+              width="2560"
+              height="1440"
+              alt="Concept render of KAIRO Minus showing its clear shell, Kumo on the display and physical buttons."
+            />
+          </div>
         </div>
         <div class="intro">
           <p>A handheld electronics multitool.<span>Currently in development.</span></p>
