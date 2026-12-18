@@ -245,6 +245,22 @@ async function waitForGPU(){
   }
  }finally{gl.deleteSync(sync)}
 }
+// Release GPU work during navigation or while the tab is hidden.
+let renderReady=false,pageActive=true,loopRunning=false;
+function renderFrame(){
+ for(const l of layers){if(drag?.layer===l||reduce)l.object.position.copy(l.target);else l.object.position.lerp(l.target,.13)}
+ if(!drag)controls.update();renderer.render(scene,camera);
+}
+function syncRenderLoop(){
+ const shouldRender=renderReady&&pageActive&&!document.hidden;
+ if(!renderer||shouldRender===loopRunning)return;
+ loopRunning=shouldRender;renderer.setAnimationLoop(shouldRender?renderFrame:null);
+}
+function stopPage(){pageActive=false;syncRenderLoop()}
+addEventListener('pageswap',stopPage);
+addEventListener('pagehide',stopPage);
+addEventListener('pageshow',()=>{pageActive=true;syncRenderLoop()});
+document.addEventListener('visibilitychange',syncRenderLoop);
 async function init(){
  try{
   await loadingPhase("Preparing the graphics engine…");
@@ -287,7 +303,7 @@ async function init(){
   document.body.classList.add('studio-ready');
   document.documentElement.dataset.studioReady='true';
   $('studioLoader').setAttribute('aria-hidden','true');
-  renderer.setAnimationLoop(()=>{for(const l of layers){if(drag?.layer===l||reduce)l.object.position.copy(l.target);else l.object.position.lerp(l.target,.13)}if(!drag)controls.update();renderer.render(scene,camera)});
+  renderReady=true;syncRenderLoop();
  }catch(e){console.error(e);ready=false;renderer?.setAnimationLoop(null);renderer?.domElement.remove();$('loading').textContent='Could not load the 3D studio. Check your connection or WebGL support.';$('loadProgress').hidden=true;$('loadRetry').hidden=false;document.documentElement.dataset.studioReady='error'}
 }
 update();init();

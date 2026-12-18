@@ -547,7 +547,8 @@
   function init() {
     halt();
     override = null;
-    entry = reduced.matches ? 1 : 0;
+    // On a page switch, show the drawing immediately; keep its scroll animations.
+    entry = reduced.matches || (root.dataset.standalone && document.documentElement.dataset.internalArrival==='true') ? 1 : 0;
     paint(0, entry);
     schedule();
   }
